@@ -14,7 +14,7 @@ define([
     var History = {};
 
     var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-    var loc = new Intl.Locale(lang).maximize(); 
+   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
 
     History.sortCpIndex = function (hashes) {
         return Object.keys(hashes).map(Number).sort((a, b) => {

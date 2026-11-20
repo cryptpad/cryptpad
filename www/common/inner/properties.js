@@ -17,7 +17,7 @@ define([
     var Properties = {};
 
     var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-    var loc = new Intl.Locale(lang).maximize(); 
+   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
 
     var getPadProperties = function (Env, data, opts, _cb) {
         var cb = Util.once(Util.mkAsync(_cb));

@@ -17,7 +17,7 @@ define([
 ], function ($, ApiConfig, h, UI, Hash, Util, Clipboard, UIElements, Messages, Pages, Icons) {
 
     var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-    var loc = new Intl.Locale(lang).maximize(); 
+   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
 
     var getDebuggingData = function (ctx, data) {
         var common = ctx.common;

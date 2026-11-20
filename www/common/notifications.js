@@ -18,7 +18,7 @@ define([
 ], function($, h, Hash, UI, UIElements, Util, Constants, Marked, Messages, Pages, Icons, DatePicker) {
 
     var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-    var loc = new Intl.Locale(lang).maximize();
+    var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
 
     var handlers = {};
 

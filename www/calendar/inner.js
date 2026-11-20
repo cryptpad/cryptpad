@@ -85,7 +85,7 @@ define([
     var onCalendarsUpdate = Util.mkEvent();
 
     var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-    var loc = new Intl.Locale(lang).maximize();            
+   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();           
 
     var newCalendar = function (data, cb) {
         APP.module.execCommand('CREATE', data, function (obj) {
@@ -1344,12 +1344,11 @@ ICS ==> create a new event with the same UID and a RECURRENCE-ID field (with a v
             //cal.today();
             updateDateRange();
             updateRecurring();
-        });
+        });        
         var f = Flatpickr(goDate, {
             enableTime: false,
             defaultDate: APP.calendar.getDate()._date,
             clickOpens: false,
-            //dateFormat: dateFormat,
             onChange: function (date) {
                 date[0].setHours(12);
                 APP.moveToDate(+date[0]);
@@ -1357,6 +1356,7 @@ ICS ==> create a new event with the same UID and a RECURRENCE-ID field (with a v
                 updateRecurring();
             },
         });
+       
         $(goDate).click(function () {
             return f.isOpen ? f.close() : f.open();
         });
@@ -2337,10 +2337,15 @@ APP.recurrenceRule = {
             $startDate.parent().parent().before(bodyInput);
 
             // Use Flatpickr with or without time depending on allday checkbox
+            var getDateFormat = function (locale) {
+                return new Intl.DateTimeFormat(locale).formatToParts()
+                .map(p => ({ day: 'd', month: 'm', year: 'Y' })[p.type] || (p.type === 'literal' ? '-' : ''))
+                .join('');
+            }
             var $cbox = $el.find('#tui-full-calendar-schedule-allday');
             var allDay = $cbox.is(':checked');
-            var allDayFormat = 'Y-m-d';
-            var timeFormat = '';
+            var allDayFormat = getDateFormat(loc);
+            var timeFormat = getDateFormat(loc) + ' H:i';
             var setFormat = function (allDay) {
                 var s = window.CP_startPickr;
                 var e = window.CP_endPickr;

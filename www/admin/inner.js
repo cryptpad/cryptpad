@@ -57,7 +57,7 @@ define([
     var andThen = function (common, $container) {
         const sidebar = Sidebar.create(common, 'admin', $container);
         var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-        var loc = new Intl.Locale(lang).maximize(); 
+       var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
         // UNUSED-TRANSLATIONS:START
         var categories = {
             'general': { // Msg.admin_cat_general

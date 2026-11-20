@@ -83,7 +83,7 @@ define([
     var cursor;
 
     var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-    var loc = new Intl.Locale(lang).maximize(); 
+   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
 
     var andThen = function (common) {
         var Title;

@@ -18,7 +18,7 @@ define([
     var History = {};
 
     var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-    var loc = new Intl.Locale(lang).maximize(); 
+   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
 
     History.create = function (common, config) {
         if (!config.$toolbar) { return void console.error("config.$toolbar is undefined");}
