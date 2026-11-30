@@ -211,11 +211,15 @@ define([
         if (framework.isIntegrated()) {
             loadDiagram();
         } else {
-            framework._.sfCommon.getAttribute(['diagram', 'mode'], function (err, mode) {
-                if (err) { console.error(err); }
-                parameters.set('ui', mode || 'sketch');
-                loadDiagram();
-            });
+            var metadataMgr = framework._.sfCommon.getMetadataMgr();
+            var onChange = function() {
+                checkDefaultTheme(function(theme) {
+                    if (theme === parameters.get('ui')) { return; }
+                    parameters.set('ui', theme);
+                    loadDiagram();
+                });
+            };
+            metadataMgr.onChange(onChange);
         }
 
         window.addEventListener("message", (event) => {
