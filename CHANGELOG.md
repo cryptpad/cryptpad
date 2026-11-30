@@ -4,6 +4,39 @@ SPDX-FileCopyrightText: 2023 XWiki CryptPad Team <contact@cryptpad.org> and cont
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
+# 🍂🩹 Autumn fix release (2026.10.2)
+
+This release contains the following fixes:
+
+- Fix eviction scripts for office documents
+- Fix checkup page (#2455)
+
+## Upgrade notes
+
+⚠️ This release contains security fixes (highest CVSS 4.0 score: Medium). We advise administrators to update their instance.
+
+If you are upgrading from a version older than `2026.10.1` please read the upgrade notes of all versions between yours and `2026.10.1` to avoid configuration issues.
+
+To upgrade:
+
+1. Stop your server
+2. Get the latest code with git
+
+```bash
+git fetch --depth 1 origin tag 2026.10.2
+git checkout 2026.10.2
+npm ci
+npm run install:components
+./install-office.sh
+```
+
+3. Restart your server
+4. Review your instance's checkup page to ensure that you are passing all tests
+
+## Contributors
+
+CryptPad team: @AAAMON @Chouhartem @dariiing @davidbenque @DianaXWiki @wginolas @yflory @zuzanna-maria
+
 # 🍂🩹 Autumn fix release (2026.10.1)
 
 This release contains the following fixes: 
