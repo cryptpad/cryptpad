@@ -397,7 +397,8 @@ define([
         'APPLET',
         //'VIDEO', // privacy implications of videos are the same as images
         //'AUDIO', // same with audio
-        'SOURCE'
+        'SOURCE',
+        'META'
     ];
     var restrictedTags = [
         'IFRAME',

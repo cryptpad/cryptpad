@@ -64,6 +64,11 @@ var afterLoaded = function (req) {
             node.setAttribute('src', req.pfx + node.getAttribute('src'));
         };
     }
+    Object.keys(req.cfg).forEach(key => {
+        if (!['baseUrl', 'map', 'paths', 'onNodeCreated'].includes(key)) {
+            delete req.cfg[key];
+        }
+    });
     require.config(req.cfg);
     var txid = Math.random().toString(16).replace('0.', '');
     var intr;
@@ -73,7 +78,9 @@ var afterLoaded = function (req) {
             window.parent.postMessage(JSON.stringify({ q: 'READY', txid: txid }), '*');
         }, 1);
     };
-    window.cryptpadLanguage = req.lang;
+    if (typeof(req.lang) === "string" && /^[a-zA-Z0-9-_]+$/.test(req.lang)) {
+        window.cryptpadLanguage = req.lang;
+    }
     if (req.req) { require(req.req, ready); } else { ready(); }
     var onReply = function (msg) {
         var data = JSON.parse(msg.data);
