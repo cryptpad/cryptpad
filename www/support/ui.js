@@ -617,16 +617,29 @@ define([
 
     const urlRegex = /(https?:\/\/[^\s]+?)(?=[.,?!;:]?(?:\s|$))/g;
     const fixURLs = (ctx, div, fromAdmin) => {
-        let newText = div.textContent.replace(urlRegex, (url) => {
-            return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-        });
-        div.innerHTML = newText;
-        $(div).find('a').click(e => {
+        const onClickLink = e => {
             e.stopPropagation();
             if (ctx.isAdmin && !fromAdmin && e?.target?.href) {
                 e.preventDefault();
                 ctx.common.openUnsafeURL(e?.target?.href);
             }
+        };
+        let oldText = div.textContent;
+        let split = oldText.split(urlRegex)
+        div.innerHTML = '';
+        split.forEach(str => {
+            // <a> tag
+            if (str.match(urlRegex)) {
+                let a = h('a', {
+                    href: str,
+                    target: '_blank',
+                    rel: 'noopener noreferrer'
+                }, str);
+                $(a).click(onClickLink);
+                return void div.appendChild(a);
+            }
+            // Text node
+            div.appendChild(document.createTextNode(str));
         });
     };
 
