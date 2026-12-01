@@ -2452,7 +2452,7 @@ APP.recurrenceRule = {
             var start, end;
             if (window.CP_startPickr) { start = window.CP_startPickr.calendarContainer; }
             if (window.CP_endPickr) { end = window.CP_endPickr.calendarContainer; }
-            $('.flatpickr-calendar').each(function (i, el) {
+            $('.flatpickr-calendar.cp-calendar-popup-picker').each(function (i, el) {
                 if (el === start || el === end) { return; }
                 $(el).remove();
             });
@@ -2474,7 +2474,7 @@ APP.recurrenceRule = {
                     } catch (e) {}
                 }
                 for (var j = 0; j < mutation.removedNodes.length; j++) {
-                    _node = mutation.addedNodes[j];
+                    _node = mutation.removedNodes[j];
                     try {
                         if (_node.classList && _node.classList.contains('tui-full-calendar-popup')) {
                             onPopupRemoved();
