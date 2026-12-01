@@ -132,6 +132,13 @@ define([
         if (Pages.Instance.notice) {
             console.log(Pages.Instance.notice);
             notice = h('div.alert.alert-info', Pages.setHTML(h('span'), Pages.Instance.notice));
+            $(notice).find('meta').remove();
+        }
+
+        let description;
+        if (Pages.Instance.description) {
+            description = Pages.setHTML(h('span.tag-line'), Pages.Instance.description);
+            $(description).find('meta').remove();
         }
 
         // instance title
@@ -190,7 +197,7 @@ define([
                                 alt: ''
                             }),
                             instanceTitle,
-                            Pages.setHTML(h('span.tag-line'), Pages.Instance.description),
+                            description,
                             locationBlock,
                             h('div.cp-instance-links', [
                                 termsLink,
