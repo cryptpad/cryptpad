@@ -36,7 +36,9 @@ define([
             }
         });
         endPickr.setDate(end.date);
-        endPickr.calendarContainer.classList.add('cp-calendar-popup-picker');
+        if (endPickr.calendarContainer) {
+            endPickr.calendarContainer.classList.add('cp-calendar-popup-picker');
+        }
 
         var s = $(start.input)[0];
         var duration = end.date - start.date;
@@ -50,7 +52,9 @@ define([
             }
         });
         startPickr.setDate(start.date);
-        startPickr.calendarContainer.classList.add('cp-calendar-popup-picker');
+        if (startPickr.calendarContainer) {
+            startPickr.calendarContainer.classList.add('cp-calendar-popup-picker');
+        }
         window.CP_startPickr = startPickr;
         window.CP_endPickr = endPickr;
 
