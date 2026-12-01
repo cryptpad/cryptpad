@@ -680,7 +680,8 @@ define([
         });
 
         var attachments = (content.attachments || []).map(function (obj) {
-            if (!obj || !obj.name || !obj.href) { return; }
+            if (!obj || !obj.name || !obj.href) { return; }
+            if (typeof(obj.name) !== "string") { return; }
             // only support files explicitly beginning with /file/ so that users can't link outside of the instance
             if (!/^\/file\//.test(obj.href)) { return; }
             var a = h('a', {

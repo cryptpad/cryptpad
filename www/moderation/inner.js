@@ -1012,12 +1012,18 @@ define([
             const show = (tickets) => {
                 APP.currentBatch = tickets;
                 tickets.forEach(t => {
-                    let linkId = APP.support.getLinkId(t.id);
+                    const { id, title, time } = t;
+                    if (!id || typeof(title) !== "string") {
+                        console.error('Invalid ticket:', t);
+                        UI.warn(Messages.error);
+                        return
+                    }
+                    let linkId = APP.support.getLinkId(id);
                     let block = blocks.block([
-                        blocks.inline(t.title),
+                        blocks.inline(title),
                         blocks.inline(` (#${linkId})`),
                         blocks.inline(' - '),
-                        blocks.inline(new Date(t.time).toLocaleString())
+                        blocks.inline(new Date(time).toLocaleString())
                     ], 'cp-support-batch-item');
                     APP.batchList.append(block);
                 });
