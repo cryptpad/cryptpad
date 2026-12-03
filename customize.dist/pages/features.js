@@ -93,11 +93,11 @@ define([
                 href: orgApps + 'form'
             },
             {
-                title: Msg.type.code,
-                icon: 'code',
-                subtitle: Msg.features_code_subtitle,
-                content: Msg.features_code_content,
-                href: orgApps + 'markdown'
+                title: Msg.type.diagram,
+                icon: 'diagram',
+                subtitle: Msg.features_diagram_subtitle,
+                content: Msg.features_diagram_content,
+                href: orgApps + 'diagram'
             },
             {
                 title: Msg.type.kanban,
@@ -114,19 +114,18 @@ define([
                 href: orgApps + 'presentation'
             },
             {
-                title: Msg.type.diagram,
-                icon: 'diagram',
-                subtitle: Msg.features_diagram_subtitle,
-                content: Msg.features_diagram_content,
-                href: orgApps + 'diagram'
+                title: Msg.features_code,
+                icon: 'code',
+                subtitle: Msg.features_code_subtitle,
+                content: Msg.features_code_content,
+                href: orgApps + 'markdown'
             },
             {
                 title: Msg.type.slide,
                 icon: 'slide',
                 subtitle: Msg.features_slide_subtitle,
                 content: Msg.features_slide_content,
-                href: orgApps + 'slide'
-            },
+            }
         ];
 
         var infoList = [

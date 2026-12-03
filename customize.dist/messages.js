@@ -173,7 +173,7 @@ define(req, function(AppConfig, Default, Language) {
     Messages.features_presentation_subtitle = "Familiar slide editor";
     Messages.features_presentation_content = "Format slides with text, images, shapes, and transitions, giving you the presentation tools you expect without the surveillance.";
     Messages.features_sheet_subtitle = "Flexible spreadsheet support";
-    Messages.features_sheet_content = "Import and export .xlsx, .ods, .csv, or .pdf. Enjoy familiar formulas and spreadsheet tools with full encryption.";
+    Messages.features_sheet_content = "Import and export .xlsx, .ods or .pdf. Enjoy familiar formulas and spreadsheet tools with full encryption.";
     Messages.features_word_subtitle = "Full document editing";
     Messages.features_word_content = "Create, format, and collaborate on rich office documents in real time with full compatibility for standard file formats.";
     Messages.features_slides_subtitle = "Markdown slide decks";
@@ -186,7 +186,7 @@ define(req, function(AppConfig, Default, Language) {
     Messages.features_slide_content = "Create sleek, fast presentations using simple Markdown syntax with an instant split screen preview.";
     Messages.features_pad_subtitle = "Fast collaborative text editing";
     Messages.features_pad_content = "Lightweight, straightforward text pad for quick notes, documentation, and collaborative writing in real time.";
-    Messages.features_info_private_title = "Completely private by design";
+    Messages.features_info_private_title = "Private by design";
     Messages.features_info_private_content = "Work in a suite built from the ground up for private collaboration.";
     Messages.features_info_collab_title = "Live team collaboration";
     Messages.features_info_collab_content = "Keep your team aligned inside the same document, board, or plan.";
@@ -203,6 +203,7 @@ define(req, function(AppConfig, Default, Language) {
     Messages.features_try_content = "Explore the apps, organize your work in Drive, and collaborate with clear control.";
     Messages.features_try_button = "Try it now";
     Messages.help_generic = "Learn more";
+    Messages.features_code = "Markdown code";
     return Messages;
 
 });
