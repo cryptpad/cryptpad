@@ -495,12 +495,11 @@ define([
             close(null, e);
         });
         $(tagger).on('keydown', function (e) {
+            if (e.which === 27 || e.which === 13) {
+                e.stopPropagation();
+            }
             if (e.which === 27) {
                 $cancel.click();
-                return;
-            }
-            if (e.which === 13) {
-                $ok.click();
             }
         });
 
@@ -519,9 +518,6 @@ define([
         var $field = field.tokenfield.closest('.tokenfield').find('.token-input');
         $field.on('keypress', function (e) {
             if (!$field.val() && e.which === 13) { return void $ok.click(); }
-        });
-        $field.on('keydown', function (e) {
-            if (!$field.val() && e.which === 27) { return void $cancel.click(); }
         });
 
         return tagger;
