@@ -188,7 +188,11 @@ define([
         var registerLink;
 
         if (!ApiConfig.restrictRegistration) {
-            registerLink = h('a.nav-item.nav-link.cp-register-btn', { href: '/register/', role: 'button'}, [
+            registerLink = h('a.nav-item.nav-link.cp-register-btn', {
+                href: '/register/',
+                title: Msg.login_register,
+                'aria-label': Msg.login_register
+            }, [
                 Icons.get('user-account'),
                 Msg.login_register
             ]);
@@ -196,14 +200,22 @@ define([
 
         if (username === null) {
             rightLinks = [
-                h('a.nav-item.nav-link.cp-login-btn', { href: '/login/', role: 'button'}, [
+                h('a.nav-item.nav-link.cp-login-btn', {
+                    href: '/login/',
+                    title: Msg.login_login,
+                    'aria-label': Msg.login_login
+                }, [
                     Icons.get('login'),
                     Msg.login_login
                 ]),
                 registerLink,
             ];
         } else {
-            rightLinks = h('a.nav-item.nav-link.cp-user-btn', { href: '/drive/', role: 'button'}, [
+            rightLinks = h('a.nav-item.nav-link.cp-user-btn', {
+                href: '/drive/',
+                title: username,
+                'aria-label': username
+            }, [
                 Icons.get('user-profile'),
                 " ",
                 username
@@ -211,7 +223,11 @@ define([
         }
 
         var isHome = ['/', '/index.html'].includes(window.location.pathname);
-        var homeLink = h('a.nav-item.nav-link.cp-back-home' /* .navbar-brand */, { href: '/index.html', role: 'button'}, [
+        var homeLink = h('a.nav-item.nav-link.cp-back-home' /* .navbar-brand */, {
+            href: '/index.html',
+            title: Msg.homePage,
+            'aria-label': Msg.homePage
+        }, [
             Icons.get('chevron-left'),
             h('img', {
                 src: '/customize/CryptPad_logo.svg',
@@ -231,11 +247,19 @@ define([
         return h('nav.navbar.navbar-expand-lg',
             [
                 !isHome? homeLink: undefined,
-                h('a.nav-item.nav-link', { href: '/features.html', role: 'button'}, [
+                h('a.nav-item.nav-link', {
+                    href: '/features.html',
+                    title: pricingName,
+                    'aria-label': pricingName
+                }, [
                     Icons.get('properties'),
                     pricingName
                 ]),
-                h('a.nav-item.nav-link', { href: 'https://docs.cryptpad.org'}, [
+                h('a.nav-item.nav-link', {
+                    href: 'https://docs.cryptpad.org',
+                    title: Msg.docs_link,
+                    'aria-label': Msg.docs_link
+                }, [
                     Icons.get('documentation'),
                     Msg.docs_link]),
             ].concat(rightLinks)
