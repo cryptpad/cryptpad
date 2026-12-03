@@ -30,6 +30,7 @@ define([
 ) {
     const Y = BlockNote.YJS;
     const awarenessProtocol = BlockNote.awarenessProtocol;
+    const createUserStore = BlockNote.createUserStore;
     const APP = window.APP = {
         currentVersion: 1,
         locked: true,
@@ -91,6 +92,17 @@ define([
             const editorEl = h('div#cp-notes-content');
             $container.find('#cp-notes-content').remove();
             $container.append(editorEl);
+            const commentUserId = userData.curvePublic; // stable across sessions
+            const usersMap = ydoc.getMap('users');
+            const registerMe = () => usersMap.set(commentUserId, {
+                id: commentUserId,
+                username: user.name,
+                avatarUrl: '' // TODO 
+            });
+            registerMe();
+            APP.registerCommentUser = registerMe;
+
+            const userStore = createUserStore(async (ids) => ids.map(id => usersMap.get(id)));
             APP.editor = currentEditor = BlockNote.useBlockNoteEditor(editorEl, {
                 trailingBlock: true,
                 resolveFileUrl: ImageUtil.resolveImageUrl,
@@ -103,8 +115,10 @@ define([
                 collaboration: {
                     provider: provider.provider,
                     fragment: ydoc.getXmlFragment('document-store'),
-                    user: user
+                    user: user,
+                    resolveUsers: userStore
                 },
+                comments: {userId: commentUserId, role:'editor', userStore}
             });
         };
         // mount only after the checkpoint is in the Yjs doc

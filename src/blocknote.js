@@ -6,11 +6,21 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Y from 'yjs';
 import * as awarenessProtocol from 'y-protocols/awareness'
-import { BlockNoteEditor, filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core';
-import { withCollaboration } from '@blocknote/core/yjs';
+import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core';
+import { withCollaboration, YjsThreadStore} from '@blocknote/core/yjs';
+import { CommentsExtension, DefaultThreadStoreAuth} from "@blocknote/core/comments";
 import { BlockNoteView } from '@blocknote/mantine';
-import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useDictionary, useSelectedBlocks } from '@blocknote/react';
+import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useDictionary, useSelectedBlocks, ThreadsSidebar } from '@blocknote/react';
 import '@blocknote/mantine/style.css';
+
+const COMMENT_KEYS = ['addCommentButton', 'addTiptapCommentButton'];
+
+const HideOnImage = ({ children }) => {
+    const editor = useEditor();
+    const selected = useSelectedBlocks(editor);
+    if (selected.some(b => b.type === 'image')) { return null; }
+    return children;
+};
 
 const CryptDriveFileButton = ({ dictKey, icon, onAction }) => {
     const editor = useEditor();
@@ -80,7 +90,19 @@ const getCryptDriveMenuItems = (editor, uploadImageFromCryptDrive) => {
 // `options.view` contains the BlockNoteView props (theme, editable, etc),
 // everything else is passed to BlockNoteEditor.create
 // If 'collaboration' is set, options are wrapped using withCollaboration
-const useBlockNoteEditor = (element, { view = {}, ...options } = {}) => {
+const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) => {
+    if (comments && options.collaboration) {
+        const ydoc = options.collaboration.fragment.doc;
+        const threadStore = new YjsThreadStore(
+            comments.userId,
+            ydoc.getMap('threads'),
+            new DefaultThreadStoreAuth(comments.userId, comments.role)
+        );
+        options.extensions = [
+            ...(options.extensions || []),
+            CommentsExtension({ threadStore, resolveUsers: comments.userStore })
+        ];
+    }
     const editor = BlockNoteEditor.create(
         options.collaboration ? withCollaboration(options) : options
     );
@@ -94,14 +116,16 @@ const useBlockNoteEditor = (element, { view = {}, ...options } = {}) => {
                     query
                 ),
             }),
-            // remove BlockNote image download and replace image (fail in CryptPad) -- to be changed
             React.createElement(FormattingToolbarController, {
                 formattingToolbar: () => React.createElement(FormattingToolbar, null, 
                     getFormattingToolbarItems()
+                    //hide comment option for images (no blocknote support, only for inline text)
+                    .map((item) => (COMMENT_KEYS.includes(item.key) ? React.createElement(HideOnImage, {key: item.key}, item) : item))
                     .map((item) => (item.key === 'replaceFileButton' ? React.createElement(CryptDriveReplaceButton, {key: 'replaceFileButton', uploadImageFromCryptDrive}) : item))
                     .map((item) => (item.key === 'fileDownloadButton'? React.createElement(CryptDriveDownloadButton, {key: 'fileDownloadButton', downloadImage}): item))
                 )
-            })
+            }),
+            //React.createElement(ThreadsSidebar, { filter: 'open', sort: 'position' })
         )
     );
 
@@ -113,4 +137,4 @@ const useBlockNoteEditor = (element, { view = {}, ...options } = {}) => {
     };
 };
 
-export default { useBlockNoteEditor, YJS: Y, awarenessProtocol };
+export default { useBlockNoteEditor, YJS: Y, awarenessProtocol, createUserStore };
