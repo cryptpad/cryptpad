@@ -56,8 +56,6 @@ define([
 
     var andThen = function (common, $container) {
         const sidebar = Sidebar.create(common, 'admin', $container);
-        var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-       var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
         // UNUSED-TRANSLATIONS:START
         var categories = {
             'general': { // Msg.admin_cat_general
@@ -1379,7 +1377,7 @@ define([
                             UI.dialog.selectable(url),
                             data.alias,
                             data.email,
-                            new Date(data.time).toLocaleString(loc, { timeZone: "UTC" }),
+                            Util.getLocalDate(new Date(data.time)),
                             [copy, del]
                         ]);
                     });
@@ -1749,7 +1747,7 @@ define([
                             aliasCell,
                             emailCell,
                             [blocks.code(key), infoBtn],
-                            new Date(data.time).toLocaleString(loc, { timeZone: "UTC" }),
+                            Util.getLocalDate(new Date(data.time)),
                             actions
                         ]);
                     });
@@ -3385,8 +3383,8 @@ define([
                     if (m.start && m.end && m.end >= (+new Date())) {
                         $active.append([
                             UI.setHTML(h('div'), Messages._getKey('broadcast_maintenance', [
-                                new Date(m.start).toLocaleString(loc, { timeZone: "UTC" }),
-                                new Date(m.end).toLocaleString(loc, { timeZone: "UTC" }),
+                                Util.getLocalDate(new Date(m.start)),
+                                Util.getLocalDate(new Date(m.end)),
                             ])),
                             blocks.nav([removeButton])
                         ]);
@@ -3596,7 +3594,7 @@ define([
                         var uid = Util.find(data, ['content', 'msg', 'uid']);
                         var time = Util.find(data, ['content', 'msg', 'content', 'time']);
 
-                        var formattedTime = new Date(time || 0).toLocaleString(loc, { timeZone: "UTC" });
+                        var formattedTime = Util.getLocalDate(new Date(time || 0));
                         var rowContent = [
                             'ID: ' + uid,
                             formattedTime,

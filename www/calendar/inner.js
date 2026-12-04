@@ -82,10 +82,7 @@ define([
     var metadataMgr;
     var sframeChan;
 
-    var onCalendarsUpdate = Util.mkEvent();
-
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();           
+    var onCalendarsUpdate = Util.mkEvent();        
 
     var newCalendar = function (data, cb) {
         APP.module.execCommand('CREATE', data, function (obj) {
@@ -448,12 +445,12 @@ define([
             });
 
             if (startDate === endDate && startTime === endTime) {
-                return start._date.toLocaleString(loc, { timeZone: "UTC" });
+                return Util.getLocalDate(start._date);
             }
             if (startDate === endDate) {
                 return Messages._getKey('calendar_dateTimeRange', [startDate, startTime, endTime]);
             }
-            return Messages._getKey('calendar_dateRange', [start._date.toLocaleString(loc, { timeZone: "UTC" }), end._date.toLocaleString(loc, { timeZone: "UTC" })]);
+            return Messages._getKey('calendar_dateRange', [Util.getLocalDate(start._date), Util.getLocalDate(end._date)]);
         }
     };
 
@@ -1702,6 +1699,7 @@ APP.recurrenceRule = {
                     //endPickr.set('minDate', DatePicker.parseDate(s.value));
                 }
             });
+
             var endDate = new Date(+date);
             endDate.setMonth(endDate.getMonth() + 1);
             startPickr.setDate(rec.until ? new Date(rec.until) : endDate);
@@ -2177,6 +2175,7 @@ APP.recurrenceRule = {
                 }
             });
         });
+
         observer.observe($('body')[0], {
             childList: true,
             subtree: false
@@ -2325,7 +2324,7 @@ APP.recurrenceRule = {
             var $button = $el.find('.tui-full-calendar-section-button-save');
 
             var $startDate = $el.find('#tui-full-calendar-schedule-start-date');
-            var startDate = DatePicker.parseDate($startDate.val());
+            var startDate = window.CP_startPickr.selectedDates[0];
 
             var divRec = getRecurrenceInput(startDate);
             $button.before(divRec);
@@ -2336,16 +2335,16 @@ APP.recurrenceRule = {
             var bodyInput = getBodyInput();
             $startDate.parent().parent().before(bodyInput);
 
-            // Use Flatpickr with or without time depending on allday checkbox
             var getDateFormat = function (locale) {
                 return new Intl.DateTimeFormat(locale).formatToParts()
                 .map(p => ({ day: 'd', month: 'm', year: 'Y' })[p.type] || (p.type === 'literal' ? '-' : ''))
                 .join('');
-            }
+            };
+
             var $cbox = $el.find('#tui-full-calendar-schedule-allday');
             var allDay = $cbox.is(':checked');
-            var allDayFormat = getDateFormat(loc);
-            var timeFormat = getDateFormat(loc) + ' H:i';
+            var allDayFormat = getDateFormat(getDateLanguage());
+            var timeFormat = getDateFormat(getDateLanguage()) + ' H:i';
             var setFormat = function (allDay) {
                 var s = window.CP_startPickr;
                 var e = window.CP_endPickr;
@@ -2464,6 +2463,7 @@ APP.recurrenceRule = {
                 if (el === start || el === end) { return; }
                 $(el).remove();
             });
+
         };
         var observer2 = new MutationObserver(function(mutations) {
             mutations.forEach(function(mutation) {

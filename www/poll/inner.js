@@ -70,9 +70,6 @@ define([
     };
     var Render = Renderer(APP);
 
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
-
     var debug = $.noop; //console.log;
 
     var metadataMgr;
@@ -690,7 +687,7 @@ define([
             }
             $('<span>', {
                 'class': 'cp-app-poll-comments-list-data-time'
-            }).appendTo($data).text(new Date(c.time).toLocaleString(loc, { timeZone: "UTC" }));
+            }).appendTo($data).text(Util.getLocalDate(new Date(c.time)));
 
             // Message
             var $msg = $('<div>', { 'class': 'cp-app-poll-comments-list-msg' }).appendTo($c);

@@ -13,9 +13,6 @@ define([
     //var ChainPad = window.ChainPad;
     var History = {};
 
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
-
     History.sortCpIndex = function (hashes) {
         return Object.keys(hashes).map(Number).sort((a, b) => {
             return a-b;
@@ -209,9 +206,9 @@ define([
                 const s = snapshots[title];
 
                 if (msg?.time) {
-                    title += ' - ' + new Date(msg.time).toLocaleString(loc, { timeZone: "UTC" });
+                    title += ' - ' + Util.getLocalDate(new Date(msg.time));
                 } else if (i === 0 && cp?.time) {
-                    title += ' - ' + new Date(cp.time).toLocaleString(loc, { timeZone: "UTC" });
+                    title += ' - ' + Util.getLocalDate(new Date(cp.time));
                 }
 
                 let snap;
@@ -236,7 +233,7 @@ define([
         const showVersion = () => {
             const patch = getCurrentMsg();
             if (!patch) { return $version.hide(); }
-            const time = new Date(patch?.time).toLocaleString(loc, { timeZone: "UTC" });
+            const time = Util.getLocalDate(new Date(patch?.time));
             $version.text(`${getCurrentVersion()} - ${time}`).show();
             $version[0].classList.remove('cp-hidden');
         };
@@ -272,7 +269,7 @@ define([
                 const cp = hashes[id] || {};
                 let time = '';;
                 let t = cp?.time || (idx === 0 && id === 0 && ctime);
-                if (t) { time = ` - ${new Date(t).toLocaleString(loc, { timeZone: "UTC" })}`; }
+                if (t) { time = ` - ${Util.getLocalDate(new Date(t))}`; }
                 return {
                     tag: 'a',
                     attributes: {

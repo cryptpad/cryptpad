@@ -45,9 +45,6 @@ define([
         data: {}
     };
 
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
-
     var canonicalize = function(t) { return t.replace(/\r\n/g, '\n'); };
 
     var getAuthorId = function(Env, curve, uid) {
@@ -493,7 +490,7 @@ define([
                         avatar,
                         h('span.cp-comment-metadata', [
                             h('span.cp-comment-author', name),
-                            h('span.cp-comment-time', date.toLocaleString(loc, { timeZone: "UTC" }))
+                            h('span.cp-comment-time', Util.getLocalDate(date))
                         ]),
                         edit
                     ]),

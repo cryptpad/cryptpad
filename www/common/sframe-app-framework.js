@@ -62,9 +62,6 @@ define([
     var badStateTimeout = typeof(AppConfig.badStateTimeout) === 'number' ?
         AppConfig.badStateTimeout : 30000;
 
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
-
     var create = function (options, cb) {
         var evContentUpdate = Util.mkEvent();
         var evIntegrationSave = Util.mkEvent();
@@ -486,7 +483,7 @@ define([
             sframeChan.on('EV_VERSION_TIME', function (time) {
                 if (!versionHashEl) { return; }
                 var vTime = time;
-                var vTimeStr = vTime ? new Date(vTime).toLocaleString(loc, { timeZone: "UTC" })
+                var vTimeStr = vTime ? Util.getLocalDate(new Date(vTime))
                                      : 'v' + privateDat.isHistoryVersion;
                 var vTxt = Messages._getKey('infobar_versionHash',  [vTimeStr]);
                 versionHashEl.innerText = vTxt;

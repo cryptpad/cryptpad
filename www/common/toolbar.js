@@ -24,9 +24,6 @@ define([
 MessengerUI, Messages, Pages, PadTypes, Icons) {
     var Common;
 
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
-
     var Bar = {
         constants: {},
     };
@@ -1095,8 +1092,8 @@ MessengerUI, Messages, Pages, PadTypes, Icons) {
         $(button).click(function () {
             if (!m || !m.start || !m.end) { return; }
             UI.alert(Messages._getKey('broadcast_maintenance', [
-                new Date(m.start).toLocaleString(loc, { timeZone: "UTC" }),
-                new Date(m.end).toLocaleString(loc, { timeZone: "UTC" }),
+                Util.getLocalDate(new Date(m.start)),
+                Util.getLocalDate(new Date(m.end)),
             ]), null, true);
         });
 

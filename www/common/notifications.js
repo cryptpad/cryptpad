@@ -17,9 +17,6 @@ define([
     'tui-date-picker'
 ], function($, h, Hash, UI, UIElements, Util, Constants, Marked, Messages, Pages, Icons, DatePicker) {
 
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-    var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
-
     var handlers = {};
 
     var renderer = new Marked.Renderer();
@@ -644,7 +641,7 @@ define([
 
             // Missed events
             if (start < now && missed) {
-                return Messages._getKey('reminder_missed', [title, startDate.toLocaleString(loc, { timeZone: "UTC" })]);
+                return Messages._getKey('reminder_missed', [title, Util.getLocalDate(startDate)]);
             }
             // Starting now
             if (start < now && wasRefresh) {
@@ -656,14 +653,14 @@ define([
             }
             // In progress, normal event
             if (start < now) {
-                return Messages._getKey('reminder_inProgress', [title, startDate.toLocaleString(loc, { timeZone: "UTC" })]);
+                return Messages._getKey('reminder_inProgress', [title, Util.getLocalDate(startDate)]);
             }
 
             // Not started yet
 
             // No precise time for allDay events
             if (msg.isAllDay) {
-                return Messages._getKey('reminder_date', [title, startDate.toLocaleDateString(loc, { timeZone: "UTC" })]);
+                return Messages._getKey('reminder_date', [title, Util.getLocalDate(startDate)]);
             }
 
             // In less than an hour: show countdown in minutes
@@ -675,7 +672,7 @@ define([
 
             // Not today: show full date
             if (nowDateStr !== startDate.toLocaleDateString()) {
-                return Messages._getKey('reminder_date', [title, startDate.toLocaleString(loc, { timeZone: "UTC" })]);
+                return Messages._getKey('reminder_date', [title, Util.getLocalDate(startDate)]);
             }
 
             // Today: show time

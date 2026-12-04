@@ -85,9 +85,6 @@ define([
         blocks: {}
     };
 
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
-
     var is24h = UIElements.is24h();
     var dateFormat = "Y-m-d H:i";
     var timeFormat = "H:i";
@@ -760,7 +757,7 @@ define([
             var _date;
             if (opts.type === "day") {
                 _date = new Date(data);
-                data = _date.toLocaleDateString(loc, { timeZone: "UTC" });
+                data = Util.getLocalDate(_date);
             }
             if (opts.type === "time") {
                 _date = new Date(data);
@@ -793,7 +790,7 @@ define([
             var _days = {};
             extractValues(opts.values).forEach(function (d) {
                 var date = new Date(d);
-                var day = date.toLocaleDateString(loc, { timeZone: "UTC" });
+                var day = Util.getLocalDate(date);
                 _days[day] = {
                     n: (_days[day] && _days[day].n) || 0,
                     name: allDays[date.getDay()]
@@ -3238,7 +3235,7 @@ define([
                 var uid = curveUid.split('|')[1];
                 var curve = curveUid.split('|')[0];
                 var answer = obj.msg;
-                var date = new Date(obj.time).toLocaleString(loc, { timeZone: "UTC" });
+                var date = Util.getLocalDate(new Date(obj.time));
                 var text, warning, badge;
                 if (!answer._userdata || (!answer._userdata.name && !answer._userdata.curvePublic)) {
                     text = Messages._getKey('form_answerAnonymous', [date]);
@@ -3462,7 +3459,7 @@ define([
                 }
             });
 
-            var date = new Date(answer._time).toLocaleString(loc, { timeZone: "UTC" });
+            var date = Util.getLocalDate(new Date(answer._time));
 
             var del;
             var canDelete = !viewOnly && content.answers.version >= 2;
@@ -4772,7 +4769,7 @@ define([
         if (APP.hasAnswered && lastTime) {
             $container.prepend(h('div.alert.alert-info',
                 Messages._getKey('form_alreadyAnswered', [
-                    new Date(lastTime).toLocaleString(loc, { timeZone: "UTC" })])));
+                    Util.getLocalDate(new Date(lastTime))])));
         }
 
         if (APP.isClosed || (APP.hasAnswered && content.answers.cantEdit)) {
@@ -5177,7 +5174,7 @@ define([
                 $endDate.empty();
 
                 var endDate = content.answers.endDate;
-                var date = new Date(endDate).toLocaleString(loc, { timeZone: "UTC" });
+                var date = Util.getLocalDate(new Date(endDate));
                 var now = +new Date();
                 var text = Messages.form_isOpen;
                 var buttonTxt = Messages.form_setEnd;
@@ -5571,7 +5568,7 @@ define([
             var _endDate = content.answers.endDate;
             if (_endDate === endDate && !force) { return; }
             endDate = _endDate;          
-            var date = new Date(endDate).toLocaleString(loc, { timeZone: "UTC" });
+            var date = Util.getLocalDate(new Date(endDate));
             var text = Messages._getKey('form_isClosed', [date]);
             if (endDate > +new Date()) {
                 text = Messages._getKey('form_willClose', [date]);

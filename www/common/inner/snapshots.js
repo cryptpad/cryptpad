@@ -7,14 +7,12 @@ define([
     '/common/common-interface.js',
     '/common/hyperscript.js',
     '/customize/messages.js',
+    '/common/common-util.js',
     '/components/nthen/index.js',
     '/components/chainpad/chainpad.dist.js',
     '/common/common-icons.js',
-], function ($, UI, h, Messages, nThen, ChainPad, Icons /* JsonOT */) {
+], function ($, UI, h, Messages, Util, nThen, ChainPad, Icons /* JsonOT */) {
     var Snapshots = {};
-
-    var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
-   var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
 
     Snapshots.create = function (common, config) {
         if (!config.$toolbar) { return void console.error("config.$toolbar is undefined");}
@@ -80,7 +78,7 @@ define([
             var content = [
                 h('span.cp-toolbar-snapshots-info', [
                     Icons.get('snapshot'),
-                    h('span.cp-toolbar-snapshots-title', data.title + ' - ' + new Date(data.time).toLocaleString(loc, { timeZone: "UTC" })),
+                    h('span.cp-toolbar-snapshots-title', data.title + ' - ' + Util.getLocalDate(new Date(data.time))),
                 ]),
                 actions
             ];
