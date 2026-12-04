@@ -188,7 +188,7 @@ define([
         var registerLink;
 
         if (!ApiConfig.restrictRegistration) {
-            registerLink = h('a.nav-item.nav-link.cp-register-btn', {
+            registerLink = h('a.cp-nav-link.cp-register-btn', {
                 href: '/register/',
                 title: Msg.login_register,
                 'aria-label': Msg.login_register
@@ -200,7 +200,7 @@ define([
 
         if (username === null) {
             rightLinks = [
-                h('a.nav-item.nav-link.cp-login-btn', {
+                h('a.cp-nav-link.cp-login-btn', {
                     href: '/login/',
                     title: Msg.login_login,
                     'aria-label': Msg.login_login
@@ -211,7 +211,7 @@ define([
                 registerLink,
             ];
         } else {
-            rightLinks = h('a.nav-item.nav-link.cp-user-btn', {
+            rightLinks = h('a.cp-nav-link.cp-user-btn', {
                 href: '/drive/',
                 title: username,
                 'aria-label': username
@@ -223,7 +223,7 @@ define([
         }
 
         var isHome = ['/', '/index.html'].includes(window.location.pathname);
-        var homeLink = h('a.nav-item.nav-link.cp-back-home' /* .navbar-brand */, {
+        var homeLink = h('a.cp-nav-link.cp-back-home', {
             href: '/index.html',
             title: Msg.homePage,
             'aria-label': Msg.homePage
@@ -244,10 +244,10 @@ define([
             return true;
         });
 
-        return h('nav.navbar.navbar-expand-lg',
+        return h('nav.cp-navbar',
             [
-                !isHome? homeLink: undefined,
-                h('a.nav-item.nav-link', {
+                !isHome ? homeLink : undefined,
+                h('a.cp-nav-link', {
                     href: '/features.html',
                     title: pricingName,
                     'aria-label': pricingName
@@ -255,13 +255,14 @@ define([
                     Icons.get('properties'),
                     pricingName
                 ]),
-                h('a.nav-item.nav-link', {
+                h('a.cp-nav-link', {
                     href: 'https://docs.cryptpad.org',
                     title: Msg.docs_link,
                     'aria-label': Msg.docs_link
                 }, [
                     Icons.get('documentation'),
-                    Msg.docs_link]),
+                    Msg.docs_link
+                ]),
             ].concat(rightLinks)
         );
     };

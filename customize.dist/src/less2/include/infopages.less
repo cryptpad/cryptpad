@@ -261,32 +261,23 @@ body.html {
     }
 
     // navigation top bar
-    .navbar {
+    .cp-navbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
         width: 100%;
+        padding: 0.5rem 1rem;
         color: @cp_static-topbar-fg;
         justify-content: flex-end;
-        .navbar-brand {
-            display: block;
-            height: 50px;
-            width: 250px;
-            font-family: "IBM Plex Mono";
-            font-size: 1.8em;
-            margin-right: 0;
-            img, svg {
-                max-width: 40px;
-                margin-right: 10px;
-            }
-            @media (max-width: 326px) {
-                width: 180px;
-            }
-        }
         a {
             white-space: nowrap;
+            text-decoration: none;
             color: @cp_static-title;
             background-color: @cp_static-card-bg;
             border-radius: @infopages-radius;
         }
-        .nav-link {
+        .cp-nav-link {
+            box-sizing: border-box;
             height: 2.5rem;
             padding: 0 0.75em;
             margin: 5px;
@@ -335,19 +326,12 @@ body.html {
                 color: @cryptpad_text_col;
             }
         }
-        button:focus {
-            outline: none;
-        }
-        .navbar-toggler {
-            margin-top: 10px;
-            color: @cp_static-topbar-fg;
-        }
 
         @media (max-width: 768px) {
             flex-wrap: nowrap;
             align-items: center;
 
-            .nav-link {
+            .cp-nav-link {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
