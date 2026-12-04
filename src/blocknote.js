@@ -6,19 +6,19 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Y from 'yjs';
 import * as awarenessProtocol from 'y-protocols/awareness'
-import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdateBlockForSlashMenu,  BlockNoteSchema, defaultProps, combineByGroup, createCodeBlockSpec } from '@blocknote/core';
+import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdateBlockForSlashMenu,  BlockNoteSchema, defaultProps, combineByGroup, createCodeBlockSpec, withPageBreak } from '@blocknote/core';
 import { withCollaboration, YjsThreadStore} from '@blocknote/core/yjs';
 import { CommentsExtension, DefaultThreadStoreAuth} from "@blocknote/core/comments";
 import { BlockNoteView } from '@blocknote/mantine';
-import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useDictionary, useSelectedBlocks, ThreadsSidebar, createReactBlockSpec } from '@blocknote/react';
+import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems } from '@blocknote/react';
 import { codeBlockOptions, syntaxHighlighter } from '@blocknote/code-block';
 import { Alert, Menu } from '@mantine/core';
 import * as locales from '@blocknote/core/locales';
 import { createReactMathBlockSpec, createReactInlineMathSpec, getMathSlashMenuItems, locales as mathLocales } from '@blocknote/math-block';
+import { createReactDiagramBlockSpec, getDiagramSlashMenuItems, locales as diagramLocales } from "@blocknote/diagram-block";
 import '@blocknote/math-block/style.css';
 import '@blocknote/mantine/style.css';
 
-const COMMENT_KEYS = ['addCommentButton', 'addTiptapCommentButton'];
 
 const HideOnImage = ({ children }) => {
     const editor = useEditor();
@@ -112,16 +112,17 @@ const createCallout = createReactBlockSpec(
     }
 );
 
-const schema = BlockNoteSchema.create().extend({
+const schema = withPageBreak(BlockNoteSchema.create().extend({
     blockSpecs: { 
         codeBlock: createCodeBlockSpec(codeBlockOptions),
+        diagram: createReactDiagramBlockSpec(),
         callout: createCallout(),
         mathBlock: createReactMathBlockSpec()
     },
     inlineContentSpecs : {
         math: createReactInlineMathSpec()
     }
-});
+}));
 
 const getCryptDriveMenuItems = (editor, uploadImageFromCryptDrive) => {
     const items = getDefaultReactSlashMenuItems(editor)
@@ -153,7 +154,12 @@ const getCryptDriveMenuItems = (editor, uploadImageFromCryptDrive) => {
             editor.updateBlock(block, { type: 'callout' });
         }
     };
-    return combineByGroup(combineByGroup(items, [calloutItem]), getMathSlashMenuItems(editor));
+    return [
+        [calloutItem],
+        getMathSlashMenuItems(editor),
+        getDiagramSlashMenuItems(editor),
+        getPageBreakReactSlashMenuItems(editor)
+    ].reduce((acc, extra) => combineByGroup(acc, extra), items);
 
 };
 
@@ -175,7 +181,7 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
         ];
     }
     options.schema = schema;
-    options.dictionary = { ...locales.en, math: mathLocales.en };
+    options.dictionary = { ...locales.en, math: mathLocales.en, diagram: diagramLocales.en };
     options.extensions = [...(options.extensions || []), syntaxHighlighter];
     const editor = BlockNoteEditor.create(
         options.collaboration ? withCollaboration(options) : options
@@ -194,7 +200,7 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
                 formattingToolbar: () => React.createElement(FormattingToolbar, null, 
                     getFormattingToolbarItems()
                     //hide comment option for images (no blocknote support, only for inline text)
-                    .map((item) => (COMMENT_KEYS.includes(item.key) ? React.createElement(HideOnImage, {key: item.key}, item) : item))
+                    .map((item) => (item.key === 'addCommentButton' ? React.createElement(HideOnImage, {key: item.key}, item) : item))
                     .map((item) => (item.key === 'replaceFileButton' ? React.createElement(CryptDriveReplaceButton, {key: 'replaceFileButton', uploadImageFromCryptDrive}) : item))
                     .map((item) => (item.key === 'fileDownloadButton'? React.createElement(CryptDriveDownloadButton, {key: 'fileDownloadButton', downloadImage}): item))
                 )
