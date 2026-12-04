@@ -293,6 +293,7 @@ body.html {
             color: @cp_static-link;
             display: flex;
             align-items: center;
+            transition: none;
             img, svg {
                 width: @variables_icon_width;
                 height: @variables_icon_height;
@@ -312,16 +313,23 @@ body.html {
                     margin-top: -2px;
                 }
             }
-            &:hover {
-                color: @cryptpad_text_col;
-            }
             &:focus-visible {
                 outline: @variables_focus_style;
+            }
+            &:visited, &:focus, &:active {
+                color: @cp_static-link;
+            }
+            &:hover {
+                color: @cryptpad_text_col;
             }
         }
         .cp-register-btn {
             background-color: @cp_static-topbar-fg;
             color: @cp_static-bg;
+            &:visited, &:focus, &:active {
+                background-color: @cp_static-topbar-fg;
+                color: @cp_static-bg;
+            }
             &:hover {
                 background-color: @cp_static-card-bg;
                 color: @cryptpad_text_col;
