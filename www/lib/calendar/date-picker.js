@@ -32,7 +32,7 @@ define([
             dateFormat: dateFormat,
             minDate: start.date,
             onChange: function () {
-                    duration = parseDate(e.value) - parseDate(s.value);
+                    duration = endPickr.selectedDates[0] - startPickr.selectedDates[0];
             }
         });
         endPickr.setDate(end.date);
@@ -43,9 +43,9 @@ define([
             enableTime: true,
             time_24hr: is24h,
             dateFormat: dateFormat,
-            onChange: function () {
-                endPickr.set('minDate', parseDate(s.value));
-                endPickr.setDate(parseDate(s.value).getTime() + duration);
+            onChange: function (dates) {
+                endPickr.set('minDate', dates[0]);
+                endPickr.setDate(dates[0].getTime() + duration);
             }
         });
         startPickr.setDate(start.date);
@@ -54,14 +54,14 @@ define([
 
         var getStartDate = function () {
             setTimeout(function () { $(startPickr.calendarContainer).remove(); });
-            return parseDate(s.value);
+            return startPickr.selectedDates[0];
         };
         var getEndDate = function () {
             setTimeout(function () { $(endPickr.calendarContainer).remove(); });
-            var d = parseDate(e.value);
 
-            if (endPickr.config.dateFormat === "Y-m-d") { // All day event
-                // Tui-calendar will remove 1s (1000ms) to the date for an unknown reason...
+            var d = new Date(endPickr.selectedDates[0]);
+
+            if (!endPickr.config.dateFormat.includes("H") && !endPickr.config.dateFormat.includes("h")) { // All day event
                 d.setMilliseconds(1000);
             }
 

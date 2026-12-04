@@ -7,10 +7,11 @@ define([
     '/common/common-interface.js',
     '/common/hyperscript.js',
     '/customize/messages.js',
+    '/common/common-util.js',
     '/components/nthen/index.js',
     '/components/chainpad/chainpad.dist.js',
     '/common/common-icons.js',
-], function ($, UI, h, Messages, nThen, ChainPad, Icons /* JsonOT */) {
+], function ($, UI, h, Messages, Util, nThen, ChainPad, Icons /* JsonOT */) {
     var Snapshots = {};
 
     Snapshots.create = function (common, config) {
@@ -77,7 +78,7 @@ define([
             var content = [
                 h('span.cp-toolbar-snapshots-info', [
                     Icons.get('snapshot'),
-                    h('span.cp-toolbar-snapshots-title', data.title + ' - ' + new Date(data.time).toLocaleString()),
+                    h('span.cp-toolbar-snapshots-title', data.title + ' - ' + Util.getLocalDate(new Date(data.time))),
                 ]),
                 actions
             ];

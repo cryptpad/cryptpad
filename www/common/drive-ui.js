@@ -2367,7 +2367,7 @@ define([
             }
             if (data.expire) {
                 var $expire = $expirableIcon.clone().appendTo($state);
-                $expire.attr('title', Messages._getKey('fm_expirablePad', [new Date(data.expire).toLocaleString()]));
+                $expire.attr('title', Messages._getKey('fm_expirablePad', [Util.getLocalDate(new Date(data.expire))]));
             }
             _addOwnership($element, $state, data);
 

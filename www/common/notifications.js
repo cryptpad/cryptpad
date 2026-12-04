@@ -641,7 +641,7 @@ define([
 
             // Missed events
             if (start < now && missed) {
-                return Messages._getKey('reminder_missed', [title, startDate.toLocaleString()]);
+                return Messages._getKey('reminder_missed', [title, Util.getLocalDate(startDate)]);
             }
             // Starting now
             if (start < now && wasRefresh) {
@@ -653,14 +653,14 @@ define([
             }
             // In progress, normal event
             if (start < now) {
-                return Messages._getKey('reminder_inProgress', [title, startDate.toLocaleString()]);
+                return Messages._getKey('reminder_inProgress', [title, Util.getLocalDate(startDate)]);
             }
 
             // Not started yet
 
             // No precise time for allDay events
             if (msg.isAllDay) {
-                return Messages._getKey('reminder_date', [title, startDate.toLocaleDateString()]);
+                return Messages._getKey('reminder_date', [title, Util.getLocalDate(startDate)]);
             }
 
             // In less than an hour: show countdown in minutes
@@ -672,7 +672,7 @@ define([
 
             // Not today: show full date
             if (nowDateStr !== startDate.toLocaleDateString()) {
-                return Messages._getKey('reminder_date', [title, startDate.toLocaleString()]);
+                return Messages._getKey('reminder_date', [title, Util.getLocalDate(startDate)]);
             }
 
             // Today: show time
