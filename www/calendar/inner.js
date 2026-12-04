@@ -1341,7 +1341,7 @@ ICS ==> create a new event with the same UID and a RECURRENCE-ID field (with a v
             //cal.today();
             updateDateRange();
             updateRecurring();
-        });        
+        });
         var f = Flatpickr(goDate, {
             enableTime: false,
             defaultDate: APP.calendar.getDate()._date,
@@ -1353,7 +1353,6 @@ ICS ==> create a new event with the same UID and a RECURRENCE-ID field (with a v
                 updateRecurring();
             },
         });
-       
         $(goDate).click(function () {
             return f.isOpen ? f.close() : f.open();
         });
@@ -1699,7 +1698,6 @@ APP.recurrenceRule = {
                     //endPickr.set('minDate', DatePicker.parseDate(s.value));
                 }
             });
-
             var endDate = new Date(+date);
             endDate.setMonth(endDate.getMonth() + 1);
             startPickr.setDate(rec.until ? new Date(rec.until) : endDate);
@@ -2175,7 +2173,6 @@ APP.recurrenceRule = {
                 }
             });
         });
-
         observer.observe($('body')[0], {
             childList: true,
             subtree: false
@@ -2463,7 +2460,6 @@ APP.recurrenceRule = {
                 if (el === start || el === end) { return; }
                 $(el).remove();
             });
-
         };
         var observer2 = new MutationObserver(function(mutations) {
             mutations.forEach(function(mutation) {
