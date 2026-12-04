@@ -6,11 +6,16 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Y from 'yjs';
 import * as awarenessProtocol from 'y-protocols/awareness'
-import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdateBlockForSlashMenu } from '@blocknote/core';
+import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdateBlockForSlashMenu,  BlockNoteSchema, defaultProps, combineByGroup, createCodeBlockSpec } from '@blocknote/core';
 import { withCollaboration, YjsThreadStore} from '@blocknote/core/yjs';
 import { CommentsExtension, DefaultThreadStoreAuth} from "@blocknote/core/comments";
 import { BlockNoteView } from '@blocknote/mantine';
-import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useDictionary, useSelectedBlocks, ThreadsSidebar } from '@blocknote/react';
+import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useDictionary, useSelectedBlocks, ThreadsSidebar, createReactBlockSpec } from '@blocknote/react';
+import { codeBlockOptions, syntaxHighlighter } from '@blocknote/code-block';
+import { Alert, Menu } from '@mantine/core';
+import * as locales from '@blocknote/core/locales';
+import { createReactMathBlockSpec, createReactInlineMathSpec, getMathSlashMenuItems, locales as mathLocales } from '@blocknote/math-block';
+import '@blocknote/math-block/style.css';
 import '@blocknote/mantine/style.css';
 
 const COMMENT_KEYS = ['addCommentButton', 'addTiptapCommentButton'];
@@ -65,8 +70,61 @@ const CryptDriveDownloadButton = ({downloadImage}) => {
         }
     });
 }
+const CALLOUT_TYPES = [
+    { title: 'Info', value: 'info', icon: 'info', color: 'blue' },
+    { title: 'Warning', value: 'warning', icon: 'triangle-alert', color: 'yellow' },
+    { title: 'Error', value: 'error', icon: 'circle-x', color: 'red' },
+    { title: 'Success', value: 'success', icon: 'circle-check', color: 'green' }
+];
+
+const calloutIcon = (t) => React.createElement('span',
+    { key: t.value, className: 'cp-callout-icon', contentEditable: false },
+    React.createElement('i', { 'data-lucide': t.icon, 'aria-hidden': 'true' }));
+
+const createCallout = createReactBlockSpec(
+    {
+        type: 'callout',
+        propSchema: {
+            textAlignment: defaultProps.textAlignment,
+            textColor: defaultProps.textColor,
+            kind: { default: 'info', values: CALLOUT_TYPES.map((t) => t.value) }
+        },
+        content: 'inline'
+    },
+    {
+        render: ({ block, editor, contentRef }) => {
+            const current = CALLOUT_TYPES.find((t) => t.value === block.props.kind);
+            const icon = calloutIcon(current);
+            const picker = !editor.isEditable ? icon : React.createElement(Menu, { withinPortal: false, position: 'bottom-start' },
+                React.createElement(Menu.Target, null, icon),
+                React.createElement(Menu.Dropdown, null,
+                    CALLOUT_TYPES.map((t) => React.createElement(Menu.Item, {
+                        key: t.value,
+                        leftSection: calloutIcon(t),
+                        onClick: () => editor.updateBlock(block, { props: { kind: t.value } })
+                    }, t.title))
+                )
+            );
+            return React.createElement(Alert, { color: current.color, icon: picker, radius: 'sm', className: 'cp-callout', style: { width: '100%' } },
+                React.createElement('div', { className: 'inline-content', ref: contentRef })
+            );
+        }
+    }
+);
+
+const schema = BlockNoteSchema.create().extend({
+    blockSpecs: { 
+        codeBlock: createCodeBlockSpec(codeBlockOptions),
+        callout: createCallout(),
+        mathBlock: createReactMathBlockSpec()
+    },
+    inlineContentSpecs : {
+        math: createReactInlineMathSpec()
+    }
+});
+
 const getCryptDriveMenuItems = (editor, uploadImageFromCryptDrive) => {
-    return getDefaultReactSlashMenuItems(editor)
+    const items = getDefaultReactSlashMenuItems(editor)
         .filter((item) => !['video', 'audio', 'file'].includes(item.key))
         .map((item) => {
             if (item.key !== 'image') { return item; }
@@ -84,6 +142,19 @@ const getCryptDriveMenuItems = (editor, uploadImageFromCryptDrive) => {
                 },
             };
         });
+    const calloutItem = {
+        key: 'callout',
+        title: 'Callout',
+        subtext: 'Add a callout block',
+        group: items.find((i) => i.key === 'paragraph')?.group,
+        icon: React.createElement('i', { 'data-lucide': 'lightbulb', 'aria-hidden': 'true' }),
+        onItemClick: () => {
+            const block = editor.getTextCursorPosition().block;
+            editor.updateBlock(block, { type: 'callout' });
+        }
+    };
+    return combineByGroup(combineByGroup(items, [calloutItem]), getMathSlashMenuItems(editor));
+
 };
 
 // Creates a BlockNote editor and mounts it into `element`
@@ -103,6 +174,9 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
             CommentsExtension({ threadStore, resolveUsers: comments.userStore })
         ];
     }
+    options.schema = schema;
+    options.dictionary = { ...locales.en, math: mathLocales.en };
+    options.extensions = [...(options.extensions || []), syntaxHighlighter];
     const editor = BlockNoteEditor.create(
         options.collaboration ? withCollaboration(options) : options
     );

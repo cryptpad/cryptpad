@@ -7,6 +7,7 @@
 @import (reference) "../../customize/src/less2/include/framework.less";
 @import (reference) "../../customize/src/less2/include/tools.less";
 @import (reference) "../../customize/src/less2/include/avatar.less";
+@import (reference) "../../customize/src/less2/include/variables.less";
 @import (inline) "../common/blocknote.css";
 
 // body
@@ -35,6 +36,9 @@
             flex: 1;
             min-height: 0;
             overflow: auto;
+            .cp-callout-icon svg.lucide { width: @variables_icon_width; height: @variables_icon_height; margin-right: 0; }
+            .cp-callout.mantine-Alert-root { overflow: visible; }
+            .cp-callout .mantine-Menu-dropdown { z-index: 1000; }
             .bn-thread .bn-comment-editor .bn-editor {
                 min-height: 0;
                 max-width: none;
