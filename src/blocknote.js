@@ -16,6 +16,7 @@ import { Alert, Menu } from '@mantine/core';
 import * as locales from '@blocknote/core/locales';
 import { createReactMathBlockSpec, createReactInlineMathSpec, getMathSlashMenuItems, locales as mathLocales } from '@blocknote/math-block';
 import { createReactDiagramBlockSpec, getDiagramSlashMenuItems, locales as diagramLocales } from "@blocknote/diagram-block";
+import { ColumnBlock, getMultiColumnSlashMenuItems, multiColumnDropCursor, locales as multiColumnLocales, withMultiColumn } from "@blocknote/xl-multi-column";
 import '@blocknote/math-block/style.css';
 import '@blocknote/mantine/style.css';
 
@@ -112,7 +113,7 @@ const createCallout = createReactBlockSpec(
     }
 );
 
-const schema = withPageBreak(BlockNoteSchema.create().extend({
+const schema = withMultiColumn(withPageBreak(BlockNoteSchema.create().extend({
     blockSpecs: { 
         codeBlock: createCodeBlockSpec(codeBlockOptions),
         diagram: createReactDiagramBlockSpec(),
@@ -122,7 +123,7 @@ const schema = withPageBreak(BlockNoteSchema.create().extend({
     inlineContentSpecs : {
         math: createReactInlineMathSpec()
     }
-}));
+})));
 
 const getCryptDriveMenuItems = (editor, uploadImageFromCryptDrive) => {
     const items = getDefaultReactSlashMenuItems(editor)
@@ -158,6 +159,7 @@ const getCryptDriveMenuItems = (editor, uploadImageFromCryptDrive) => {
         [calloutItem],
         getMathSlashMenuItems(editor),
         getDiagramSlashMenuItems(editor),
+        getMultiColumnSlashMenuItems(editor),
         getPageBreakReactSlashMenuItems(editor)
     ].reduce((acc, extra) => combineByGroup(acc, extra), items);
 
@@ -181,7 +183,8 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
         ];
     }
     options.schema = schema;
-    options.dictionary = { ...locales.en, math: mathLocales.en, diagram: diagramLocales.en };
+    options.dictionary = { ...locales.en, math: mathLocales.en, diagram: diagramLocales.en, multi_column: multiColumnLocales.en };
+    options.dropCursor = multiColumnDropCursor;
     options.extensions = [...(options.extensions || []), syntaxHighlighter];
     const editor = BlockNoteEditor.create(
         options.collaboration ? withCollaboration(options) : options
