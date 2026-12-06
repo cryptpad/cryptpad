@@ -223,7 +223,8 @@ const factory = (NaclUtil) => {
     Util.find = function (map, path) {
         var l = path.length;
         for (var i = 0; i < l; i++) {
-            if (typeof(map[path[i]]) === 'undefined') { return; }
+            if (map === null || typeof(map) === 'undefined' ||
+                typeof(map[path[i]]) === 'undefined') { return; }
             map = map[path[i]];
         }
         return map;

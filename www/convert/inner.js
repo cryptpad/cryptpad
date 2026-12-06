@@ -124,7 +124,8 @@ define([
         var url = URL.createObjectURL(blob);
 
         var getWindow = function () {
-            return window.frames && window.frames[0];
+            var ifr = document.querySelector('#cp-sidebarlayout-rightside > iframe');
+            return ifr && ifr.contentWindow;
         };
         var getEditor = function () {
             var w = getWindow();
@@ -173,7 +174,7 @@ define([
                             data: data,
                             fileName: name,
                             outputFormat: typeTarget,
-                            images: (e && window.frames[0].AscCommon.g_oDocumentUrls.urls) || {},
+                            images: (e && getWindow().AscCommon.g_oDocumentUrls.urls) || {},
                             fonts: fonts,
                             fonts_files: files,
                         }, cb, {
