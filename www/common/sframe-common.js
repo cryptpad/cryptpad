@@ -872,7 +872,7 @@ define([
                 }
                 var links = error.querySelectorAll('a');
                 if (links[0]) {
-                    links[0].setAttribute('href', Pages.localizeDocsLink("https://docs.cryptpad.org/en/user_guide/user_account.html#confidentiality"));
+                    links[0].setAttribute('href', Pages.localizeDocsLink("https://docs.cryptpad.org/en/user_guide/user_account.html#security-privacy"));
                 }
                 if (links[1]) {
                     $(links[1]).attr('href', '/login/').click(function (ev) {
