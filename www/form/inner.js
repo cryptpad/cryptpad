@@ -5978,12 +5978,24 @@ define([
             $main.scrollTop(APP.sTop);
             if (typeof(APP.afterScroll) === "function") { APP.afterScroll(); }
         };
+
+        var editWarning = Util.notAgainForAnother(function () {
+            UI.log(Messages.form_edited);
+        }, 5000);
+
         framework.onContentUpdate(function (newContent) {
+            var isEdited = (JSON.stringify(newContent.form) !== JSON.stringify(content.form)
+                || JSON.stringify(newContent.order) !== JSON.stringify(content.order)) && Object.keys(content).length;
+
             content = newContent;
             evOnChange.fire();
             refreshEndDateBanner();
 
-            redrawRemote(framework, content);
+            if (isEdited) {
+                editWarning();
+            } else {
+                redrawRemote(framework, content);
+            }
         });
 
         framework.setContentGetter(function () {
