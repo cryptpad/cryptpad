@@ -517,34 +517,32 @@
 
             @media screen and (max-width: @browser_media-medium-screen),
             screen and (max-height: @browser_media-short-screen) {
-                @mobile-btn-size: @variables_mobile_button-size;
                 @mobile-icon-size: 28px;
 
                 flex-wrap: nowrap;
                 align-items: center;
-                height: @toolbar_top-mobile-height;
-                padding: 0 5px;
+                height: auto;
+                min-height: @toolbar_top-mobile-height;
+                padding: 3px 5px;
                 gap: 6px;
                 .cp-toolbar-top-filler {
                     display: none;
                 }
                 .cp-toolbar-title {
-                    height: @toolbar_top-mobile-height;
+                    height: auto;
                     flex: 1;
                     min-width: 0;
                     display: flex;
-                    flex-flow: row;
-                    align-items: center;
-                    justify-content: flex-start;
+                    flex-flow: column;
+                    align-items: flex-start;
+                    justify-content: center;
                     line-height: 1;
                     margin: 0;
                     .cp-toolbar-title-hoverable {
-                        flex: 1;
                         width: 100%;
                         min-width: 0;
                         display: flex;
                         align-items: center;
-                        align-self: center;
                     }
                     .cp-toolbar-title-editable, .cp-toolbar-title-value {
                         flex: 1;
@@ -556,9 +554,9 @@
                         white-space: nowrap;
                         font: @toolbar_button-font;
                         font-size: 20px;
-                        height: @mobile-btn-size;
+                        height: 36px;
                         box-sizing: border-box;
-                        line-height: @mobile-btn-size;
+                        line-height: 36px;
                         border: 1px solid transparent;
                     }
                     .cp-toolbar-title-readonly {
@@ -571,8 +569,8 @@
                     }
                     .cp-toolbar-title-edit, .cp-toolbar-title-save {
                         box-sizing: border-box;
-                        height: 38px;
-                        width: 38px;
+                        height: 36px;
+                        width: 36px;
                         flex-shrink: 0;
                         align-items: center;
                         justify-content: center;
@@ -583,28 +581,31 @@
                         }
                     }
                     input {
-                        height: 38px;
+                        height: 36px;
                         font: @toolbar_button-font;
                         font-size: 18px !important;
-                        flex: 1;
-                        min-width: 0;
-                        max-width: none;
+                        width: 300px;
+                        max-width: ~"calc(100% - 36px)";
                         padding: 0 8px !important;
-                        border-radius: @variables_radius 0 0 @variables_radius;
+                        border-radius: @variables_radius 0 0 @variables_radius !important;
+                        border-right: 0;
+                        outline: none;
                         line-height: 1;
                     }
                 }
                 .cp-toolbar-spinner {
+                    width: 100%;
                     min-width: 0;
-                    max-width: 90px;
+                    max-width: 100%;
                     margin: 0;
-                    height: @toolbar_top-mobile-height;
-                    line-height: @toolbar_top-mobile-height;
-                    flex-shrink: 1;
+                    padding: 0 4px;
+                    height: 16px;
+                    line-height: 16px;
+                    font-size: 12px;
                 }
                 .cp-toolbar-link {
-                    height: @mobile-btn-size;
-                    width: @mobile-btn-size;
+                    height: @variables_mobile_button-size;
+                    width: @variables_mobile_button-size;
                     padding: 0;
                     flex-shrink: 0;
                     border-radius: @variables_radius;
@@ -612,8 +613,8 @@
 
                     .cp-toolbar-link-logo {
                         position: static;
-                        height: @mobile-btn-size;
-                        width: @mobile-btn-size;
+                        height: @variables_mobile_button-size;
+                        width: @variables_mobile_button-size;
                         display: inline-flex;
                         align-items: center;
                         justify-content: center;
@@ -629,7 +630,7 @@
                 }
 
                 .cp-toolbar-user {
-                    height: @toolbar_top-mobile-height;
+                    height: @variables_mobile_button-size;
                     display: inline-flex;
                     align-items: center;
                     gap: 6px;
@@ -638,8 +639,8 @@
                         top: ~"calc(100% + 4px)";
                     }
                     .cp-toolbar-notifications, .cp-toolbar-maintenance {
-                        height: @mobile-btn-size;
-                        width: @mobile-btn-size;
+                        height: @variables_mobile_button-size;
+                        width: @variables_mobile_button-size;
                         margin-left: 0;
                         padding: 0;
                         display: inline-flex;
@@ -647,8 +648,8 @@
                         justify-content: center;
 
                         button {
-                            height: @mobile-btn-size;
-                            width: @mobile-btn-size;
+                            height: @variables_mobile_button-size;
+                            width: @variables_mobile_button-size;
                             padding: 0;
                             margin: 0;
                             border-radius: @variables_radius;
@@ -684,16 +685,16 @@
                     }
 
                     .cp-toolbar-user-dropdown {
-                        height: @mobile-btn-size;
-                        width: @mobile-btn-size;
+                        height: @variables_mobile_button-size;
+                        width: @variables_mobile_button-size;
                         padding: 0;
                         display: inline-flex;
                         align-items: center;
                         justify-content: center;
 
                         & > button {
-                            height: @mobile-btn-size;
-                            width: @mobile-btn-size;
+                            height: @variables_mobile_button-size;
+                            width: @variables_mobile_button-size;
                             padding: 0;
                             border-radius: @variables_radius;
                             background-color: transparent;
@@ -702,9 +703,9 @@
                             justify-content: center;
 
                             span {
-                                .avatar_vars(@mobile-btn-size);
-                                height: @mobile-btn-size;
-                                width: @mobile-btn-size;
+                                .avatar_vars(@variables_mobile_button-size);
+                                height: @variables_mobile_button-size;
+                                width: @variables_mobile_button-size;
                                 font-size: 24px;
                                 line-height: 1;
                                 display: inline-flex;
@@ -728,8 +729,8 @@
                         }
                     }
                     .cp-toolbar-limit {
-                        line-height: @toolbar_top-mobile-height;
-                        height: @toolbar_top-mobile-height;
+                        line-height: @variables_mobile_button-size;
+                        height: @variables_mobile_button-size;
                         margin: 0;
                         display: inline-flex;
                         align-items: center;
@@ -865,6 +866,9 @@
                 color: @cryptpad_text_col;
                 border: 1px solid @toolbar-bg-color;
                 border: 1px solid var(--toolbar-bg-color);
+                border-right: 0;
+                border-radius: @variables_radius 0 0 @variables_radius !important;
+                outline: none;
                 max-width: ~"calc(100% - 40px)";
                 //flex: 1;
                 vertical-align: middle;
@@ -1157,8 +1161,7 @@
         @media screen and (max-width: @browser_media-medium-screen) {
             padding: 2px 5px 5px 5px;
             margin: 0;
-            overflow-x: auto;
-            overflow-y: hidden;
+            box-sizing: border-box;
             .cp-toolbar-bottom-left,
             .cp-toolbar-bottom-mid,
             .cp-toolbar-bottom-right {
@@ -1169,6 +1172,18 @@
             }
             .cp-toolbar-bottom-right {
                 padding-right: 0;
+            }
+            button {
+                padding: 5px;
+                .cp-toolbar-name, .cp-button-name, .cp-dropdown-button-title {
+                    display: none;
+                }
+                .lucide {
+                    margin-right: 0;
+                }
+            }
+            .cp-dropdown-container > button .lucide {
+                margin-right: 0;
             }
         }
         &:empty {
