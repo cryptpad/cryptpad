@@ -66,8 +66,9 @@
 
         .cp-dropdown-left {
             .cp-dropdown-content {
+                left: unset;
                 right: 0;
-                margin-right: 5px;
+                margin-right: 0;
                 &.cp-dropdown-submenu {
                     left: unset;
                     right: 250px;
@@ -78,6 +79,8 @@
             list-style-type: none;
             display: none;
             position: absolute;
+            top: 100%;
+            left: 0;
             background-color: @cp_dropdown-bg;
             min-width: 250px;
             padding: 5px;
@@ -90,6 +93,7 @@
             line-height: 1em;
 
             &.cp-dropdown-submenu {
+                top: 0;
                 left: 250px;
             }
 
