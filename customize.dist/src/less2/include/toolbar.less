@@ -16,6 +16,7 @@
 @import (reference) "./modal.less";
 @import (reference) "./help.less";
 @import (reference) "./notifications.less";
+@import (reference) "./variables.less";
 
 .toolbar_vars (
     @bg-color: @colortheme_apps[default], // color of the toolbar background
@@ -515,8 +516,8 @@
             }
 
             @media screen and (max-width: @browser_media-medium-screen),
-                   screen and (max-height: @browser_media-short-screen) {
-                @mobile-btn-size: 46px;
+            screen and (max-height: @browser_media-short-screen) {
+                @mobile-btn-size: @variables_mobile_button-size;
                 @mobile-icon-size: 26px;
 
                 flex-wrap: nowrap;
