@@ -523,8 +523,7 @@
                 flex-wrap: nowrap;
                 align-items: center;
                 height: @toolbar_top-mobile-height;
-                padding-top: 0;
-                padding-bottom: 0;
+                padding: 0 5px;
                 gap: 6px;
                 .cp-toolbar-top-filler {
                     display: none;
@@ -720,10 +719,10 @@
                         & > button.cp-avatar.cp-avatar {
                             media-tag {
                                 margin: 6px;
-                                max-width: 32px;
-                                min-width: 32px;
-                                max-height: 32px;
-                                min-height: 32px;
+                                max-width: 36px;
+                                min-width: 36px;
+                                max-height: 36px;
+                                min-height: 36px;
                                 border-radius: @variables_radius;
                             }
                         }
@@ -734,6 +733,16 @@
                         margin: 0;
                         display: inline-flex;
                         align-items: center;
+                    }
+                }
+                @media (hover: hover) {
+                    .cp-toolbar-link:hover,
+                    .cp-toolbar-title-edit:hover,
+                    .cp-toolbar-title-save:hover,
+                    .cp-toolbar-notifications button:hover,
+                    .cp-toolbar-maintenance button:hover,
+                    .cp-toolbar-user-dropdown > button:hover {
+                        background-color: @cp_toolbar-fade1;
                     }
                 }
             }
@@ -944,6 +953,10 @@
             justify-content: center;
             cursor: pointer;
             order: 1;
+            border-radius: @variables_radius;
+            &:hover {
+                background-color: @cp_toolbar-fade1;
+            }
             a.cp-toolbar-link-logo {
                 cursor: pointer;
                 display: inline-flex;
