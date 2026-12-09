@@ -518,7 +518,7 @@
             @media screen and (max-width: @browser_media-medium-screen),
             screen and (max-height: @browser_media-short-screen) {
                 @mobile-btn-size: @variables_mobile_button-size;
-                @mobile-icon-size: 26px;
+                @mobile-icon-size: 28px;
 
                 flex-wrap: nowrap;
                 align-items: center;
@@ -706,24 +706,24 @@
                                 .avatar_vars(@mobile-btn-size);
                                 height: @mobile-btn-size;
                                 width: @mobile-btn-size;
-                                font-size: 22px;
+                                font-size: 24px;
                                 line-height: 1;
                                 display: inline-flex;
                                 align-items: center;
                                 justify-content: center;
                                 .animal {
-                                    font-size: 25px;
+                                    font-size: @mobile-icon-size;
                                     line-height: 1;
                                 }
                             }
                         }
                         & > button.cp-avatar.cp-avatar {
                             media-tag {
-                                margin: 5px;
-                                max-width: 36px;
-                                min-width: 36px;
-                                max-height: 36px;
-                                min-height: 36px;
+                                margin: 6px;
+                                max-width: 32px;
+                                min-width: 32px;
+                                max-height: 32px;
+                                min-height: 32px;
                                 border-radius: @variables_radius;
                             }
                         }
@@ -985,8 +985,8 @@
             screen and (max-height: @browser_media-short-screen) {
                 a.cp-toolbar-link-logo {
                     svg {
-                        width: 26px;
-                        height: 26px;
+                        width: 28px;
+                        height: 28px;
                     }
                     .lucide, .lucide * {
                         stroke-width: 2;
