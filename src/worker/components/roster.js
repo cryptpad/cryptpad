@@ -549,7 +549,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
     };
 
     let counterAuthors = new Set();
-    var handleCommand = function (content, author, roster) {
+    var handleCommand = function (content, author, roster, skipCounter) {
         if (!(Array.isArray(content) && typeof(author) === 'string')) {
             throw new Error("INVALID ARGUMENTS");
         }
@@ -562,7 +562,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         // Make sure counter is incremented
         // OR same counter but different author (avoid race condition)
         const allowedAuthor = counter === refCounter && !counterAuthors.has(author);
-        const allowedIncrement = counter > refCounter;
+        const allowedIncrement = counter > refCounter || skipCounter;
         if (typeof(refCounter) === "number" && !allowedIncrement && !allowedAuthor) {
             throw new Error("INVALID_COUNTER");
         }
@@ -579,8 +579,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
     var simulate = function (content, author, roster) {
         let clone = Util.clone(roster);
-        delete clone.state.counter; // don't check counter on simulate
-        return handleCommand(content, author, clone);
+        return handleCommand(content, author, clone, true);
     };
 
     const cleanOldInvite = (ref, roster, me) => {
@@ -832,7 +831,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
         var isCacheCheckpoint = function (msg, author) {
             var parsed = Util.tryParse(msg);
-            if (parsed[0] !== 'CHECKPOINT') { return false; }
+            if (parsed[0] !== 'CHECKPOINT') { return false; }
             var changed = simulate(parsed, author, ref);
             return changed;
         };
@@ -883,13 +882,17 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             data.role = 'OWNER';
             var members = {};
             members[me] = data;
-            send([ 'CHECKPOINT', { members: members } ], cb);
+            send([ 'CHECKPOINT', { members: members, counter: 1 } ], cb);
         };
 
         // commands
         roster.checkpoint = function (_cb) {
             var cb = Util.once(Util.mkAsync(_cb));
-            send([ 'CHECKPOINT', Util.clone(ref.state)], cb);
+            var clone = Util.clone(ref.state);
+            // Increment the counter in the clone
+            // because "send" will do it on the true data
+            clone.counter = (clone.counter || 0) + 1;
+            send([ 'CHECKPOINT', clone], cb);
         };
 
         roster.add = function (_data, _cb) {
@@ -1033,6 +1036,9 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
                 validateKey: config.keys.teamEdPublic,
 
                 owners: config.owners,
+                metadata: {
+                    noCheckpoint: true
+                },
 
                 Cache: config.Cache,
                 isCacheCheckpoint: isCacheCheckpoint,
