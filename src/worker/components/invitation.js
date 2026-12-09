@@ -48,7 +48,7 @@ var factory = function (Util, Cred, Nacl, Crypto) {
 
     Invite.createRosterEntry = function (roster, data, cb) {
         var toInvite = {};
-        toInvite[data.curvePublic] = data.content;
+        toInvite[data.edPublic] = data.content;
         roster.invite(toInvite, cb);
     };
 

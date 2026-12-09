@@ -150,8 +150,8 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
 
         var state = store.roster.getState();
         if (state.members) {
-            Object.keys(state.members).forEach(function (curve) {
-                var m = state.members[curve];
+            Object.keys(state.members).forEach(function (ed) {
+                var m = state.members[ed];
                 if (m.inviteChannel && m.pending) { list.add(m.inviteChannel); }
                 if (m.previewChannel && m.pending) { list.add(m.previewChannel); }
             });
@@ -206,7 +206,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         // Listen for roster changes
         roster.on('change', function () {
             var state = roster.getState();
-            var me = Util.find(ctx, ['store', 'proxy', 'curvePublic']);
+            var me = Util.find(ctx, ['store', 'proxy', 'edPublic']);
             if (!state.members || !Object.keys(state.members).length) {
                 // invalid roster, don't leave the team
                 console.error(JSON.stringify(state));
@@ -451,7 +451,9 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         // Roster keys
         var myKeys = {
             curvePublic: ctx.store.proxy.curvePublic,
-            curvePrivate: ctx.store.proxy.curvePrivate
+            curvePrivate: ctx.store.proxy.curvePrivate,
+            edPublic: ctx.store.proxy.edPublic,
+            edPrivate: ctx.store.proxy.edPrivate
         };
         var rosterData = keys.roster || {};
         var rosterKeys = rosterData.edit ? Crypto.Team.deriveMemberKeys(rosterData.edit, myKeys)
@@ -572,7 +574,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
                 // If we've been kicked, don't try to update our data, we'll close everything
                 // in the next nThen part
                 var state = roster.getState();
-                var me = Util.find(ctx, ['store', 'proxy', 'curvePublic']);
+                var me = Util.find(ctx, ['store', 'proxy', 'edPublic']);
                 if (!state.members[me]) { return; }
 
                 onStoreReady.reg(function () {
@@ -581,7 +583,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
                     var data = {};
                     var myData = Messaging.createData(ctx.store.proxy, false);
                     myData.pending = false;
-                    data[ctx.store.proxy.curvePublic] = myData;
+                    data[ctx.store.proxy.edPublic] = myData;
                     roster.describe(data, function (err) {
                         if (!err) { return; }
                         if (err === 'NO_CHANGE') { return; }
@@ -592,7 +594,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         }).nThen(function (waitFor) {
             // Make sure we have not been kicked from the roster
             var state = roster.getState();
-            var me = Util.find(ctx, ['store', 'proxy', 'curvePublic']);
+            var me = Util.find(ctx, ['store', 'proxy', 'edPublic']);
             // FIXME roster history temporarily corrupted, don't leave the team
             if (!state.members || !Object.keys(state.members).length) {
                 lm.stop();
@@ -619,10 +621,11 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
             // If we're not a viewer, make sure we have edit rights
             var s = state.members[me];
             var teamEdPrivate = Util.find(teamData, ['keys', 'drive', 'edPrivate']);
+
             if ((!teamData.hash || !teamEdPrivate) && ['ADMIN', 'MEMBER'].indexOf(s.role) !== -1) {
                 console.warn("Missing edit rights: demote to viewer");
                 var data = {};
-                data[ctx.store.proxy.curvePublic] = {
+                data[me] = {
                     role: "VIEWER"
                 };
                 roster.describe(data, function (err) {
@@ -663,7 +666,9 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         var rosterSeed = Crypto.Team.createSeed();
         var rosterKeys = Crypto.Team.deriveMemberKeys(rosterSeed, {
             curvePublic: ctx.store.proxy.curvePublic,
-            curvePrivate: ctx.store.proxy.curvePrivate
+            curvePrivate: ctx.store.proxy.curvePrivate,
+            edPublic: ctx.store.proxy.edPublic,
+            edPrivate: ctx.store.proxy.edPrivate
         });
         var roster;
 
@@ -824,8 +829,8 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         var teamData = Util.find(ctx, ['store', 'proxy', 'teams', teamId]);
         if (!team || !teamData) { return void cb ({error: 'ENOENT'}); }
         var state = team.roster.getState();
-        var curvePublic = Util.find(ctx, ['store', 'proxy', 'curvePublic']);
-        var me = state.members[curvePublic];
+        var myEdPublic = Util.find(ctx, ['store', 'proxy', 'edPublic']);
+        var me = state.members[myEdPublic];
         if (!me || me.role !== "OWNER") { return cb({ error: "EFORBIDDEN"}); }
 
         var edPublic = Util.find(ctx, ['store', 'proxy', 'edPublic']);
@@ -845,7 +850,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
                 var metadata = obj[0];
                 if (metadata && Array.isArray(metadata.owners) &&
                     metadata.owners.indexOf(edPublic) !== -1) { return; }
-                // If w'e're not an owner, abort
+                // If we're not an owner, abort
                 waitFor.abort();
                 cb({error: 'EFORBIDDEN'});
             }));
@@ -966,8 +971,8 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         var team = ctx.teams[teamId];
         if (!team) { return void cb ({error: 'ENOENT'}); }
         if (!team.roster) { return void cb({error: 'NO_ROSTER'}); }
-        var curvePublic = ctx.store.proxy.curvePublic;
-        team.roster.remove([curvePublic], function (err) {
+        var edPublic = ctx.store.proxy.edPublic;
+        team.roster.remove([edPublic], function (err) {
             if (err) { return void cb({error: err}); }
             closeTeam(ctx, teamId);
             cb();
@@ -1003,9 +1008,9 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
                 // Get the members associated to the pending_owners' edPublic and mark them as such
                 md.pending_owners.forEach(function (ed) {
                     var member;
-                    Object.keys(members).some(function (curve) {
-                        if (members[curve].edPublic === ed) {
-                            member = members[curve];
+                    Object.keys(members).some(function (edPublic) {
+                        if (edPublic === ed && members[edPublic].edPublic === ed) {
+                            member = members[edPublic];
                             return true;
                         }
                     });
@@ -1030,16 +1035,16 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
             if (ctx.store.messenger) {
                 var chatData = team.getChatData();
                 var online = ctx.store.messenger.getOnlineList(chatData.channel) || [];
-                online.forEach(function (curve) {
-                    if (members[curve]) {
-                        members[curve].online = true;
+                Object.values(members).forEach(obj => {
+                    if (online.includes(obj.curvePublic)) {
+                        obj.online = true;
                     }
                 });
             }
 
             // Decrypt hash for invite links
-            Object.keys(members).forEach(function (curve) {
-                var member = members[curve];
+            Object.keys(members).forEach(function (ed) {
+                var member = members[ed];
                 if (!member.inviteChannel) { return; }
                 if (!member.hash) { return; }
                 if (!teamData.hash) { delete member.hash; return; }
@@ -1110,9 +1115,9 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         var team = ctx.teams[teamId];
         if (!team) { return void cb ({error: 'ENOENT'}); }
         if (!team.roster) { return void cb({error: 'NO_ROSTER'}); }
-        if (!data.curvePublic) { return void cb({error: 'MISSING_DATA'}); }
+        if (!data.edPublic) { return void cb({error: 'MISSING_DATA'}); }
         var state = team.roster.getState();
-        var user = state.members[data.curvePublic];
+        var user = state.members[data.edPublic];
         nThen(function (waitFor) {
             // Offer ownership to a friend
             var onError = function (res) {
@@ -1138,7 +1143,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
             addPendingOwner(Util.find(teamData, ['keys', 'chat', 'channel']));
         }).nThen(function (waitFor) {
             var obj = {};
-            obj[user.curvePublic] = {
+            obj[user.key] = {
                 role: 'OWNER'
             };
             team.roster.describe(obj, waitFor(function (err) {
@@ -1194,7 +1199,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
             removeOwnership(Util.find(teamData, ['keys', 'chat', 'channel']));
         }).nThen(function (waitFor) {
             var obj = {};
-            obj[user.curvePublic] = {
+            obj[user.key] = {
                 role: 'ADMIN',
                 pendingOwner: false
             };
@@ -1242,7 +1247,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
             return;
         }
         // Decline
-        obj[ctx.store.proxy.curvePublic] = {
+        obj[ctx.store.proxy.edPublic] = {
             role: 'ADMIN',
         };
         team.roster.describe(obj, function (err) {
@@ -1333,8 +1338,8 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         // Check my current role
         const roster = team.roster;
         const members = roster.getState()?.members || {};
-        const myCurvePublic = ctx.store?.proxy?.curvePublic;
-        const myRole = members[myCurvePublic]?.role;
+        const myEdPublic = ctx.store?.proxy?.edPublic;
+        const myRole = members[myEdPublic]?.role;
 
         if (!myRole) { return void cb(false); }
 
@@ -1405,9 +1410,9 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         var team = ctx.teams[teamId];
         if (!teamData || !team) { return void cb ({error: 'ENOENT'}); }
         if (!team.roster) { return void cb({error: 'NO_ROSTER'}); }
-        if (!data.curvePublic || !data.data) { return void cb({error: 'MISSING_DATA'}); }
+        if (!data.edPublic || !data.data) { return void cb({error: 'MISSING_DATA'}); }
         var state = team.roster.getState();
-        var user = state.members[data.curvePublic];
+        var user = state.members[data.edPublic];
 
         var md;
         nThen(function (waitFor) {
@@ -1437,7 +1442,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
 
             // Update the roster and send the notification to the user
             var obj = {};
-            let newUser = obj[data.curvePublic] = data.data;
+            let newUser = obj[user.key] = data.data;
             team.roster.describe(obj, function (err) {
                 if (err) { return void cb({error: err}); }
 
@@ -1468,13 +1473,14 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         if (!team.roster) { return void cb({error: 'NO_ROSTER'}); }
         var user = data.user;
         if (!user || !user.curvePublic || !user.notifications) { return void cb({error: 'MISSING_DATA'}); }
+        if (!user?.edPublic) { return void cb({error: 'MISSING_ID_DATA'}); }
         delete user.channel;
         delete user.lastKnownHash;
         user.pending = true;
 
         var obj = {};
-        obj[user.curvePublic] = user;
-        obj[user.curvePublic].role = 'VIEWER';
+        obj[user.edPublic] = user;
+        obj[user.edPublic].role = 'VIEWER';
         team.roster.add(obj, function (err) {
             if (err && err !== 'NO_CHANGE') { return void cb({error: err}); }
             ctx.store.mailbox.sendTo('INVITE_TO_TEAM', {
@@ -1494,11 +1500,11 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
         var team = ctx.teams[teamId];
         if (!team) { return void cb ({error: 'ENOENT'}); }
         if (!team.roster) { return void cb({error: 'NO_ROSTER'}); }
-        if (!data.curvePublic) { return void cb({error: 'MISSING_DATA'}); }
+        if (!data.edPublic) { return void cb({error: 'MISSING_DATA'}); }
 
         var state = team.roster.getState();
-        var userData = state.members[data.curvePublic];
-        team.roster.remove([data.curvePublic], function (err) {
+        var userData = state.members[data.edPublic];
+        team.roster.remove([userData.key], function (err) {
             if (err) { return void cb({error: err}); }
             // The user has been removed, send them a notification
             if (!userData || !userData.notifications) { return cb(); }
@@ -1723,10 +1729,12 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
                 if (obj && obj.error) { console.error(obj.error); }
             });
             Invite.createRosterEntry(team.roster, {
-                curvePublic: ephemeralKeys.curvePublic,
+                edPublic: ephemeralKeys.edPublic,
                 content: {
+                    edPublic: ephemeralKeys.edPublic,
                     curvePublic: ephemeralKeys.curvePublic,
                     displayName: data.name,
+                    version: 2,
                     pending: true,
                     remaining: uses,
                     totalUses: uses,
@@ -1849,8 +1857,8 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
                 }
                 var myData = Messaging.createData(ctx.store.proxy, false);
                 var state = roster.getState();
-                rosterState = state.members[myKeys.curvePublic];
-                roster.accept(myData.curvePublic, waitFor(function (err) {
+                rosterState = state.members[myKeys.edPublic];
+                roster.accept(myData.edPublic, waitFor(function (err) {
                     roster.stop();
                     if (err) {
                         waitFor.abort();
@@ -2119,24 +2127,23 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
             return Object.keys(ctx.teams);
         };
 
-        var isPending = function (teamId, curve) {
-            var team = ctx.teams[teamId];
-            if (!team) { return; }
-            var state = team.roster && team.roster.getState();
-            if (!state.members) { return; }
-            var m = state.members[curve] || {};
-            return m.pending;
-        };
         team.removeFromTeam = function (teamId, curve, pendingOnly) {
             if (!teams[teamId]) { return; }
 
+            let roster = ctx.teams[teamId].roster;
+            let members = roster.getState().members;
+            let user = Object.values(members || {}).find(obj => {
+                return obj.curvePublic === curve;
+            });
+            let isPending = !!user?.pending;
+
             // When receiving a negative answer to a team invitation, remove
             // the pending user from the roster.
-            if (pendingOnly && !isPending(teamId, curve)) { return; }
+            if (pendingOnly && !isPending) { return; }
 
             if (ctx.onReadyHandlers[teamId]) {
                 ctx.onReadyHandlers[teamId].push({cb : function () {
-                    ctx.teams[teamId].roster.remove([curve], function (err) {
+                    ctx.teams[teamId].roster.remove([user.key], function (err) {
                         if (err && err !== 'NO_CHANGE') { console.error(err); }
                     });
                 }});
@@ -2144,7 +2151,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
             }
             var team = ctx.teams[teamId];
             if (!team) { return void console.error("TEAM MODULE ERROR"); }
-            team.roster.remove([curve], function (err) {
+            team.roster.remove([user.key], function (err) {
                 if (err && err !== 'NO_CHANGE') { console.error(err); }
             });
 
@@ -2157,7 +2164,7 @@ const factory = (Util, Hash, Constants, Realtime, ProxyManager,
                 var team = ctx.teams[id];
                 if (!team.roster) { return; }
                 var obj = {};
-                obj[data.curvePublic] = data;
+                obj[data.edPublic] = data;
                 team.roster.describe(obj, function (err) {
                     if (err) { console.error(err); }
                 });

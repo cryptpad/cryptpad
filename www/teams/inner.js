@@ -775,10 +775,10 @@ define([
     };
 
     var ROLES = ['VIEWER', 'MEMBER', 'ADMIN', 'OWNER'];
-    var describeUser = function (common, curvePublic, data, icon) {
+    var describeUser = function (common, edPublic, data, icon) {
         APP.module.execCommand('DESCRIBE_USER', {
             teamId: APP.team,
-            curvePublic: curvePublic,
+            edPublic: edPublic,
             data: data
         }, function (obj) {
             if (obj && obj.error) {
@@ -791,11 +791,11 @@ define([
 
     var getDisplayName = UI.getDisplayName;
     var makeMember = function (common, data, me, roster) {
-        if (!data.curvePublic) { return; }
+        if (!data.edPublic) { return; }
 
         var otherOwners = Object.keys(roster || {}).some(function (key) {
             var user = roster[key];
-            return user.role === "OWNER" && user.curvePublic !== me.curvePublic && !user.pendingOwner;
+            return user.role === "OWNER" && user.edPublic !== me.edPublic && !user.pendingOwner;
         });
 
         var displayName = getDisplayName(data.displayName);
@@ -826,7 +826,7 @@ define([
         // Actions
         var actions = h('span.cp-online.cp-team-member-actions');
         var $actions = $(actions);
-        var isMe = me && me.curvePublic === data.curvePublic;
+        var isMe = me && me.edPublic === data.edPublic;
         var myRole = me ? (ROLES.indexOf(me.role) || 1) : -1;
         var theirRole = ROLES.indexOf(data.role);
         var ADMIN = ROLES.indexOf('ADMIN');
@@ -842,7 +842,7 @@ define([
                     $(promoteOwner).hide();
                     APP.module.execCommand('OFFER_OWNERSHIP', {
                         teamId: APP.team,
-                        curvePublic: data.curvePublic
+                        edPublic: data.edPublic
                     }, function (obj) {
                         if (obj && obj.error) {
                             console.error(obj.error);
@@ -862,7 +862,7 @@ define([
             });
             Util.onClickEnter($(promote), function () {
                 $(promote).hide();
-                describeUser(common, data.curvePublic, {
+                describeUser(common, data.edPublic, {
                     role: ROLES[theirRole + 1]
                 }, promote);
             });
@@ -879,7 +879,7 @@ define([
                 var todo = function () {
                     var role = ROLES[theirRole - 1] || 'VIEWER';
                     $(demote).hide();
-                    describeUser(common, data.curvePublic, {
+                    describeUser(common, data.edPublic, {
                         role: role
                     }, demote);
                 };
@@ -908,7 +908,7 @@ define([
                     APP.module.execCommand('REMOVE_USER', {
                         pending: data.pending,
                         teamId: APP.team,
-                        curvePublic: data.curvePublic,
+                        edPublic: data.edPublic,
                     }, function (obj) {
                         if (obj && obj.error) {
                             $(remove).show();
@@ -963,31 +963,31 @@ define([
         if (!roster || typeof(roster) !== "object" || Object.keys(roster) === 0) { return; }
         var metadataMgr = common.getMetadataMgr();
         var userData = metadataMgr.getUserData();
-        var me = roster[userData.curvePublic] || {};
+        var me = roster[userData.edPublic] || {};
         var owner = Object.keys(roster).filter(function (k) {
             if (roster[k].pending) { return; }
-            roster[k].curvePublic = k;
+            roster[k].edPublic = k;
             return roster[k].role === "OWNER" || roster[k].pendingOwner;
         }).map(function (k) {
             return makeMember(common, roster[k], me, roster);
         });
         var admins = Object.keys(roster).filter(function (k) {
             if (roster[k].pending) { return; }
-            roster[k].curvePublic = k;
+            roster[k].edPublic = k;
             return roster[k].role === "ADMIN";
         }).map(function (k) {
             return makeMember(common, roster[k], me);
         });
         var members = Object.keys(roster).filter(function (k) {
             if (roster[k].pending) { return; }
-            roster[k].curvePublic = k;
+            roster[k].edPublic = k;
             return roster[k].role === "MEMBER" || !roster[k].role;
         }).map(function (k) {
             return makeMember(common, roster[k], me);
         });
         var viewers = Object.keys(roster).filter(function (k) {
             if (roster[k].pending) { return; }
-            roster[k].curvePublic = k;
+            roster[k].edPublic = k;
             return roster[k].role === "VIEWER";
         }).map(function (k) {
             return makeMember(common, roster[k], me);
@@ -995,7 +995,7 @@ define([
         var pending = Object.keys(roster).filter(function (k) {
             if (!roster[k].pending) { return; }
             if (roster[k].inviteChannel) { return; }
-            roster[k].curvePublic = k;
+            roster[k].edPublic = k;
             return roster[k].role === "MEMBER" || roster[k].role === "VIEWER" || !roster[k].role;
         }).map(function (k) {
             return makeMember(common, roster[k], me);
@@ -1003,7 +1003,7 @@ define([
         var links = Object.keys(roster).filter(function (k) {
             if (!roster[k].pending) { return; }
             if (!roster[k].inviteChannel) { return; }
-            roster[k].curvePublic = k;
+            roster[k].edPublic = k;
             return roster[k].role === "MEMBER" || roster[k].role === "VIEWER" || !roster[k].role;
         }).map(function (k) {
             return makeMember(common, roster[k], me);
@@ -1020,7 +1020,11 @@ define([
             Object.keys(inviteFriends).forEach(function (curve) {
                 // Keep only friends that are not already in the team and that you can contact
                 // via their mailbox
-                if (roster[curve] && !roster[curve].pending) {
+                if (Object.values(roster).some(obj => {
+                    if (obj.curvePublic === curve && !obj.pending) {
+                        return true
+                    }
+                })) {
                     delete inviteFriends[curve];
                 }
             });

@@ -45,6 +45,9 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         'edPublic', 'notifications', 'pending', 'pendingOwner',
         'profile', 'role', 'uid', 'user'
     ]);
+    const readOnlyArgs = new Set([
+        'edPublic', 'curvePublic', 'notifications', 'profile'
+    ]);
     const containsInvalidArgs = obj => {
         return Object.keys(obj || {}).some(key => {
             return !allowedArgs.has(key);
@@ -99,15 +102,15 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         return typeof(id) === 'string' && id.length === 44;
     };
 
-    var canDescribeTarget = function (author, curve, state) {
+    var canDescribeTarget = function (author, target, state) {
         // you must be in the group to describe anyone
-        if (!state[curve]) { return false; }
+        if (!state[target]) { return false; }
 
         // anyone can describe themself
-        if (author === curve && state[curve]) { return true; }
+        if (author === target && state[target]) { return true; }
 
         var authorRole = Util.find(state, [author, 'role']);
-        var targetRole = Util.find(state, [curve, 'role']);
+        var targetRole = Util.find(state, [target, 'role']);
 
         // something is really wrong if there's no authorRole
         if (!authorRole) { return false; }
@@ -181,17 +184,17 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         var members = roster.state.members;
 
         // iterate over everything and make sure it is valid, throw if not
-        Object.keys(args).forEach(function (curve) {
-            // FIXME only allow valid curve keys, anything else is pollution
-            if (!isValidId(curve)) {
-                console.log(curve, curve.length);
-                throw new Error("INVALID_CURVE_KEY");
+        Object.keys(args).forEach(function (key) {
+            // key is either curvePublic (for old messages) or edPublic (new messages)
+            if (!isValidId(key)) {
+                console.log(key, key.length);
+                throw new Error("INVALID_ID_KEY");
             }
             // reject commands where the members are not proper objects
-            if (!isMap(args[curve])) { throw new Error("INVALID_CONTENT"); }
-            if (members[curve]) { throw new Error("ALREADY_PRESENT"); }
+            if (!isMap(args[key])) { throw new Error("INVALID_CONTENT"); }
+            if (members[key]) { throw new Error("ALREADY_PRESENT"); }
 
-            var data = args[curve];
+            var data = args[key];
             // if no role was provided, assume MEMBER
             if (typeof(data.role) !== 'string') { data.role = 'MEMBER'; }
 
@@ -201,14 +204,19 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
             if (typeof(data.displayName) !== 'string') { throw new Error("DISPLAYNAME_REQUIRED"); }
             if (typeof(data.notifications) !== 'string') { throw new Error("NOTIFICATIONS_REQUIRED"); }
+
+            // migration check
+            let curve = data.curvePublic;
+            let ed = data.edPublic;
+            if (members[curve] || members[ed]) { throw new Error('ALREADY_PRESENT'); }
         });
 
         var changed = false;
         // then iterate again and apply it
-        Object.keys(args).forEach(function (curve) {
+        Object.keys(args).forEach(function (key) {
             // this will result in a change
             changed = true;
-            members[curve] = args[curve];
+            members[key] = args[key];
         });
 
         return changed;
@@ -223,23 +231,23 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         var members = roster.state.members;
 
         // validate first...
-        args.forEach(function (curve) {
-            if (!isValidId(curve)) { throw new Error("INVALID_CURVE_KEY"); }
+        args.forEach(function (key) {
+            if (!isValidId(key)) { throw new Error("INVALID_CURVE_KEY"); }
 
             // even members can remove themselves
-            if (curve === author) { return; }
+            if (key === author) { return; }
 
             // but if it concerns anyone else, validate that the author has sufficient permissions
-            var role = members[curve].role;
+            var role = members[key].role;
             if (!canRemoveRole(author, role, members)) { throw new Error("INSUFFICIENT_PERMISSIONS"); }
         });
 
         var changed = false;
-        args.forEach(function (curve) {
+        args.forEach(function (key) {
             // don't try to remove something that isn't there
-            if (!members[curve]) { return; }
+            if (!members[key]) { return; }
             changed = true;
-            delete members[curve];
+            delete members[key];
         });
         return changed;
     };
@@ -253,23 +261,33 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             throw new Error("NOT_READY");
         }
         var members = roster.state.members;
+        var authorRole = Util.find(roster, [author, 'role']);
+
 
         // iterate over all the data and make sure it is valid, throw otherwise
-        Object.keys(args).forEach(function (curve) {
-            if (!isValidId(curve)) {  throw new Error("INVALID_ID"); }
-            if (!members[curve]) { throw new Error("NOT_PRESENT"); }
+        Object.keys(args).forEach(function (key) {
+            if (!isValidId(key)) {  throw new Error("INVALID_ID"); }
+            if (!members[key]) { throw new Error("NOT_PRESENT"); }
 
-            if (!canDescribeTarget(author, curve, members)) { throw new Error("INSUFFICIENT_PERMISSIONS"); }
+            if (!canDescribeTarget(author, key, members)) { throw new Error("INSUFFICIENT_PERMISSIONS"); }
 
-            var data = args[curve];
+            // If counter exists, we're using the new format and users
+            // can't describe themselves based on curvePublic
+            // Admins can still describe anybody
+            if (author === members[key].curvePublic
+                && roster.state.counter) {
+                throw new Error("INVALID_AUTHOR_TYPE");
+            }
+
+            var data = args[key];
             if (!isMap(data)) { throw new Error("INVALID_ARGUMENTS"); }
             if (containsInvalidArgs(data)) { throw new Error('FORBIDDEN_ARGUMENTS'); }
 
-            var current = Util.clone(members[curve]);
+            var current = Util.clone(members[key]);
 
             if (typeof(data.role) === 'string') { // they're trying to change the role...
                 // throw if they're trying to upgrade to something greater
-                if (!isSelfDowngrade(author, curve, data.role, members) &&
+                if (!isSelfDowngrade(author, key, data.role, members) &&
                     !canAddRole(author, data.role, members)) {
                     throw new Error("INSUFFICIENT_PERMISSIONS");
                 }
@@ -294,25 +312,60 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
         var changed = false;
         // then do a second pass and apply it if there were changes
-        Object.keys(args).forEach(function (curve) {
-            var current = Util.clone(members[curve]);
+        Object.keys(args).forEach(function (key) {
+            var current = Util.clone(members[key]);
 
-            var data = args[curve];
+            var data = args[key];
 
-            Object.keys(data).forEach(function (key) {
+            Object.keys(data).forEach(function (attr) {
+                // Make sure we don't override a readonly key
+                if (readOnlyArgs.has(attr) && current[attr]) {
+                    // Block readOnlyArgs edition
+                    if (attr === 'curvePublic' && current.curvePublic !== key && data.curvePublic === key) {
+                        // Allow users to add their public key after accepting invitation
+                        // (replace existing tmp key)
+                    } else {
+                        return;
+                    }
+                }
                 // when null is passed as new data and it wasn't considered an invalid change
                 // remove it from the map. This is how you delete things properly
-                if (typeof(current[key]) !== 'undefined' && data[key] === null) { return void delete current[key]; }
-                current[key] = data[key];
+                if (typeof(current[attr]) !== 'undefined' && data[attr] === null) { return void delete current[attr]; }
+                current[attr] = data[attr];
             });
 
-            if (Util.sortify(current) !== Util.sortify(members[curve])) {
+            if (Util.sortify(current) !== Util.sortify(members[key])) {
                 changed = true;
-                members[curve] = Util.clone(current);
+                members[key] = Util.clone(current);
             }
         });
 
         return changed;
+    };
+
+    commands.MIGRATE = function (args, author, roster) {
+        // args: curvePublic
+        // author: edPublic
+        if (!args || typeof(args) !== 'string') {
+            throw new Error("INVALID_ARGUMENTS");
+        }
+
+        if (typeof(roster.state.members) === 'undefined') {
+            throw new Error("NOT_READY");
+        }
+
+        const curve = args;
+        const members = roster.state.members;
+        const data = members[curve];
+
+        if (!isMap(data)) { throw new Error("INVALID_ARGUMENTS"); }
+        if (data.curvePublic !== curve) { throw new Error("INVALID_USER"); }
+        if (data.edPublic !== author) { throw new Error("INVALID_AUTHOR"); }
+
+        members[author] = data;
+        delete members[curve];
+
+        return true;
     };
 
     commands.CHECKPOINT = function (args, author, roster) {
@@ -405,16 +458,15 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
         var members = roster.state.members;
 
-        Object.keys(args).forEach(function (curve) {
-            if (!isValidId(curve)) {
-                console.log(curve, curve.length);
-                throw new Error("INVALID_CURVE_KEY");
+        Object.keys(args).forEach(function (key) {
+            if (!isValidId(key)) {
+                throw new Error("INVALID_ID_KEY");
             }
             // reject commandws wehere the members are not proper objects
-            if (!isMap(args[curve])) { throw new Error("INVALID_CONTENT"); }
-            if (members[curve]) { throw new Error("ARLEADY_PRESENT"); }
+            if (!isMap(args[key])) { throw new Error("INVALID_CONTENT"); }
+            if (members[key]) { throw new Error("ARLEADY_PRESENT"); }
 
-            var data = args[curve];
+            var data = args[key];
             // if no role was provided, assume VIEWER
             if (typeof(data.role) !== 'string') { data.role = "VIEWER"; }
 
@@ -442,9 +494,9 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
         var changed = false;
 
-        Object.keys(args).forEach(function (curve) {
+        Object.keys(args).forEach(function (key) {
             changed = true;
-            members[curve] = args[curve];
+            members[key] = args[key];
         });
 
         return changed;
@@ -469,21 +521,21 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
         // args should be a string
         if (typeof(args) !== 'string') { throw new Error("INVALID_ARGS"); }
-        // ...and a valid curve key
-        if (!isValidId(args)) { throw new Error("INVALID_CURVE_KEY"); }
+        // ...and a valid curve or ed key
+        if (!isValidId(args)) { throw new Error("INVALID_ID_KEY"); }
 
-        var curve = args;
+        var userKey = args;
 
-        // and the curve key must not already be a member
-        if (typeof(members[curve]) !== 'undefined') { throw new Error("MEMBER_ALREADY_PRESENT"); }
+        // and the user key must not already be a member
+        if (typeof(members[userKey]) !== 'undefined') { throw new Error("MEMBER_ALREADY_PRESENT"); }
 
         // copy the new profile from the old one
         var clone = Util.clone(members[author]);
-        delete clone.remaining;
-        delete clone.totalUses;
-        delete clone.inviteChannel;
-        delete clone.previewChannel;
-        members[curve] = clone;
+        members[userKey] = {
+            displayName: clone.displayName,
+            pending: clone.pending,
+            role: clone.role
+        };
 
         var remaining = members[author].remaining || 1;
         if (remaining === -1) { return true; } // Infinite uses, keep the link
@@ -496,6 +548,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         return true;
     };
 
+    let counterAuthors = new Set();
     var handleCommand = function (content, author, roster) {
         if (!(Array.isArray(content) && typeof(author) === 'string')) {
             throw new Error("INVALID ARGUMENTS");
@@ -504,11 +557,45 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         var command = content[0];
         if (typeof(commands[command]) !== 'function') { throw new Error('INVALID_COMMAND'); }
 
+        var counter = content[2];
+        var refCounter = roster.state.counter;
+        // Make sure counter is incremented
+        // OR same counter but different author (avoid race condition)
+        const allowedAuthor = counter === refCounter && !counterAuthors.has(author);
+        const allowedIncrement = counter > refCounter;
+        if (typeof(refCounter) === "number" && !allowedIncrement && !allowedAuthor) {
+            throw new Error("INVALID_COUNTER");
+        }
+        // If coutner incremented, reset authors
+        if (counter > refCounter) { counterAuthors = new Set(); }
+        // Update reference counter and add author
+        if (counter) {
+            roster.state.counter = counter;
+            counterAuthors.add(author);
+        }
+
         return commands[command](content[1], author, roster);
     };
 
     var simulate = function (content, author, roster) {
-        return handleCommand(content, author, Util.clone(roster));
+        let clone = Util.clone(roster);
+        delete clone.state.counter; // don't check counter on simulate
+        return handleCommand(content, author, clone);
+    };
+
+    const cleanOldInvite = (ref, roster, me) => {
+        if (!canRemoveRole(me, 'MEMBER', ref.state.members)) {
+            return;
+        }
+        const toRemove = [];
+        Object.keys(ref.state?.members || {}).forEach(key => {
+            let member = ref.state.members[key];
+            if (!isMap(member)) { return; }
+            if (member.inviteChannel && member.version !== 2) {
+                toRemove.push(key);
+            }
+        });
+        roster.remove(toRemove, () => {});
     };
 
     Roster.create = function (config, _cb) {
@@ -526,7 +613,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         });
         var store = config.store;
         var keys = config.keys;
-        var me = keys.myCurvePublic;
+        var me = keys.myEdPublic;
         var channel = config.channel;
         var lastKnownHash = config.lastKnownHash || -1;
 
@@ -539,6 +626,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             state: {
                 members: { },
                 metadata: { },
+                counter: undefined
             },
             internal: {
                 initialized: false,
@@ -574,9 +662,22 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             return roster;
         };
 
+        const toEdPublicKey = map => {
+            const result = {};
+            Object.keys(map || {}).forEach(key => {
+                const obj = map[key];
+                if (!obj?.edPublic) { return; }
+                if (![obj.edPublic, obj.curvePublic].includes(key)) { return; }
+                obj.key = key;
+                result[obj.edPublic] = obj;
+            });
+            return result;
+        };
         roster.getState = function () {
             //if (!isMap(ref.state)) { return; }
-            return Util.clone(ref.state);
+            let clone = Util.clone(ref.state);
+            clone.members = toEdPublicKey(clone.members);
+            return clone;
         };
 
         roster.getLastCheckpointHash = function () {
@@ -617,6 +718,18 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
         var onReady = function () {
             //console.log("READY");
             ready = true;
+
+            const myCurve = keys.myCurvePublic;
+            const myCurveMember = ref.state.members[myCurve];
+            if (myCurveMember && !myCurveMember.inviteChannel) {
+                // We are a non-migrated user (and not invite link)
+                // ==> migrate before cb
+                return void send([ 'MIGRATE', myCurve ], () => {
+                    cleanOldInvite(ref, roster, me);
+                    cb(void 0, roster);
+                });
+            }
+
             cb(void 0, roster);
         };
 
@@ -733,11 +846,14 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             var changed = false;
             try {
                 // simulate the command before you send it
-                changed = simulate(msg, keys.myCurvePublic, ref);
+                changed = simulate(msg, keys.myEdPublic, ref);
             } catch (err) {
                 return void cb(err.message);
             }
             if (!changed) { return void cb("NO_CHANGE"); }
+
+            let counter = (ref.state.counter || 0) + 1;
+            msg.push(counter);
 
             var ciphertext = crypto.encrypt(Util.sortify(msg));
 
@@ -785,8 +901,8 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
             // don't add members that are already present
             // use DESCRIBE to amend
-            Object.keys(data).forEach(function (curve) {
-                if (!isValidId(curve) || isMap(ref.state.members[curve])) { return delete data[curve]; }
+            Object.keys(data).forEach(function (key) {
+                if (!isValidId(key) || isMap(ref.state.members[key])) { return delete data[curve]; }
             });
 
             send([ 'ADD', data ], cb);
@@ -802,10 +918,10 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
             var toRemove = [];
             var current = Object.keys(state.members);
-            data.forEach(function (curve) {
+            data.forEach(function (key) {
                 // don't try to remove elements which are not in the current state
-                if (current.indexOf(curve) === -1) { return; }
-                toRemove.push(curve);
+                if (current.indexOf(key) === -1) { return; }
+                toRemove.push(key);
             });
 
             send([ 'RM', toRemove ], cb);
@@ -819,14 +935,14 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             if (!isMap(_data)) { return void cb("INVALID_ARGUMENTS"); }
             var data = Util.clone(_data);
 
-            if (Object.keys(data).some(function (curve) {
-                var member = data[curve];
-                if (!isMap(member)) { delete data[curve]; }
+            if (Object.keys(data).some(function (key) {
+                var member = data[key];
+                if (!isMap(member)) { delete data[key]; }
                 // validate that you're trying to describe a user that is present
-                if (!isMap(state.members[curve])) { return true; }
+                if (!isMap(state.members[key])) { return true; }
                 // don't send fields that won't result in a change
                 Object.keys(member).forEach(function (k) {
-                    if (member[k] === state.members[curve][k]) { delete member[k]; }
+                    if (member[k] === state.members[key][k]) { delete member[k]; }
                 });
             })) {
                 // returning true in the above loop indicates that something was invalid
@@ -857,8 +973,8 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             if (!isMap(_data)) { return void cb("INVALID_ARGUMENTS"); }
             var data = Util.clone(_data);
 
-            Object.keys(data).forEach(function (curve) {
-                if (!isValidId(curve) || isMap(ref.state.members[curve])) { return delete data[curve]; }
+            Object.keys(data).forEach(function (ed) {
+                if (!isValidId(ed) || isMap(ref.state.members[ed])) { return delete data[ed]; }
             });
 
             send(['INVITE', data], cb);
