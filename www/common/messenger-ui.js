@@ -354,6 +354,10 @@ define([
             }).click(function () {
                 UI.confirm(Messages.contacts_confirmRemoveHistory, function (yes) {
                     if (!yes) { return; }
+                    if (!state.channels[id].messages.length) {
+                        UI.alert("No messages available to delete");
+                        return;
+                    }
 
                     execCommand('CLEAR_OWNED_CHANNEL', id, function (e) {
                         if (e) {
