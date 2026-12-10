@@ -554,9 +554,9 @@
                         white-space: nowrap;
                         font: @toolbar_button-font;
                         font-size: 20px;
-                        height: 36px;
+                        height: @variables_mobile_button-size;
                         box-sizing: border-box;
-                        line-height: 36px;
+                        line-height: @variables_mobile_button-size;
                         border: 1px solid transparent;
                     }
                     .cp-toolbar-title-readonly {
@@ -1158,34 +1158,6 @@
         justify-content: space-between;
         max-width: 100%;
         flex: 1 1 auto;
-        @media screen and (max-width: @browser_media-medium-screen) {
-            padding: 2px 5px 5px 5px;
-            margin: 0;
-            box-sizing: border-box;
-            .cp-toolbar-bottom-left,
-            .cp-toolbar-bottom-mid,
-            .cp-toolbar-bottom-right {
-                flex-shrink: 0;
-            }
-            .cp-toolbar-bottom-left {
-                padding-left: 0;
-            }
-            .cp-toolbar-bottom-right {
-                padding-right: 0;
-            }
-            button {
-                padding: 5px;
-                .cp-toolbar-name, .cp-button-name, .cp-dropdown-button-title {
-                    display: none;
-                }
-                .lucide {
-                    margin-right: 0;
-                }
-            }
-            .cp-dropdown-container > button .lucide {
-                margin-right: 0;
-            }
-        }
         &:empty {
             height: 0;
         }
@@ -1427,6 +1399,42 @@
                         color: @cp_dropdown-fg;
                     }
                 }
+            }
+        }
+
+        @media screen and (max-width: @browser_media-medium-screen) {
+            padding: 2px 7px 5px 7px;
+            margin: 0;
+            box-sizing: border-box;
+            .cp-toolbar-bottom-left,
+            .cp-toolbar-bottom-mid,
+            .cp-toolbar-bottom-right {
+                flex-shrink: 0;
+                padding: 0;
+                margin: 0;
+            }
+            .cp-toolbar-bottom-left button,
+            .cp-toolbar-bottom-mid button {
+                margin-right: 4px;
+                margin-left: 0;
+            }
+            .cp-toolbar-bottom-right button {
+                margin-left: 4px;
+                margin-right: 0;
+            }
+            button {
+                min-width: @toolbar_line-height;
+                justify-content: center;
+                padding: 4px;
+                .cp-toolbar-name, .cp-button-name, .cp-dropdown-button-title {
+                    display: none;
+                }
+                .lucide {
+                    margin-right: 0;
+                }
+            }
+            .cp-dropdown-container > button .lucide {
+                margin-right: 0;
             }
         }
     }
