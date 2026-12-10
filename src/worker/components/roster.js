@@ -388,7 +388,13 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
 
             roster.internal.initialized = true;
             return true;
-        } else if (Util.sortify(args) !== Util.sortify(roster.state)) {
+        }
+
+        let oldClone = Util.clone(roster.state);
+        let newClone = Util.clone(args);
+        delete oldClone.counter; // Avoid counter mismatch
+        delete newClone.counter;
+        if (Util.sortify(oldClone) !== Util.sortify(newClone)) {
             // a checkpoint must reinsert the previous state
             throw new Error("CHECKPOINT_DOES_NOT_MATCH_PREVIOUS_STATE");
         }
@@ -503,7 +509,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
     };
 
     commands.ACCEPT = function (args, author, roster) {
-        if (!roster.internal.initialized) { throw new Error("UNINITIALIED"); }
+        if (!roster.internal.initialized) { throw new Error("UNINITIALIZED"); }
         if (typeof(roster.state.members) === 'undefined') {
             throw new Error("CANNOT_ADD_TO_UNINITIALIED_ROSTER");
         }
@@ -665,10 +671,10 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             const result = {};
             Object.keys(map || {}).forEach(key => {
                 const obj = map[key];
-                if (!obj?.edPublic) { return; }
-                if (![obj.edPublic, obj.curvePublic].includes(key)) { return; }
+                if (!obj?.edPublic && !obj.pending) { return; }
+                if (![obj.edPublic, obj.curvePublic].includes(key) && !obj.pending) { return; }
                 obj.key = key;
-                result[obj.edPublic] = obj;
+                result[obj.edPublic || key] = obj;
             });
             return result;
         };
@@ -905,7 +911,7 @@ var factory = function (Util, Hash, CPNetflux, nThen, Crypto) {
             // don't add members that are already present
             // use DESCRIBE to amend
             Object.keys(data).forEach(function (key) {
-                if (!isValidId(key) || isMap(ref.state.members[key])) { return delete data[curve]; }
+                if (!isValidId(key) || isMap(ref.state.members[key])) { return delete data[key]; }
             });
 
             send([ 'ADD', data ], cb);
