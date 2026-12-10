@@ -10,8 +10,14 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         return (Math.max(0, lag) + 300) * 20 * (0.5 +  Math.random());
     };
 
-    var handlers = {};
     var removeHandlers = {};
+
+    var genericHandlers = {};
+    var userHandlers = {}
+    var teamHandlers = {};
+    var supportHandlers = {};
+    var bcastHandlers = {};
+
 
     var isMuted = function (ctx, data) {
         var muted = ctx.store.proxy.mutedUsers || {};
@@ -26,7 +32,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
 
     // Store the friend request displayed to avoid duplicates
     var friendRequest = {};
-    handlers['FRIEND_REQUEST'] = function (ctx, box, data, cb) {
+    userHandlers['FRIEND_REQUEST'] = function (ctx, box, data, cb) {
         // Old format: data was stored directly in "content"
         var userData = data.msg.content.user || data.msg.content;
 
@@ -90,7 +96,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
 
     var friendRequestDeclined = {};
     var friendRequestAccepted = {};
-    handlers['DECLINE_FRIEND_REQUEST'] = function (ctx, box, data, cb) {
+    userHandlers['DECLINE_FRIEND_REQUEST'] = function (ctx, box, data, cb) {
         // Old format: data was stored directly in "content"
         var userData = data.msg.content.user || data.msg.content;
         if (!userData.curvePublic) { userData.curvePublic = data.msg.author; }
@@ -120,7 +126,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         }, getRandomTimeout(ctx));
     };
     // UI for declined friend request
-    handlers['FRIEND_REQUEST_DECLINED'] = function (ctx, box, data, cb) {
+    userHandlers['FRIEND_REQUEST_DECLINED'] = function (ctx, box, data, cb) {
         ctx.updateMetadata();
         var curve = data.msg.content.user.curvePublic || data.msg.content.user;
         var toRemove = friendRequestAccepted[curve];
@@ -137,7 +143,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         if (friendRequestDeclined[curve]) { delete friendRequestDeclined[curve]; }
     };
 
-    handlers['ACCEPT_FRIEND_REQUEST'] = function (ctx, box, data, cb) {
+    userHandlers['ACCEPT_FRIEND_REQUEST'] = function (ctx, box, data, cb) {
         // Old format: data was stored directly in "content"
         var userData = data.msg.content.user || data.msg.content;
 
@@ -180,7 +186,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         }, getRandomTimeout(ctx));
     };
     // UI for accepted friend request
-    handlers['FRIEND_REQUEST_ACCEPTED'] = function (ctx, box, data, cb) {
+    userHandlers['FRIEND_REQUEST_ACCEPTED'] = function (ctx, box, data, cb) {
         ctx.updateMetadata();
         var curve = data.msg.content.user.curvePublic || data.msg.content.user;
         var toRemove = friendRequestDeclined[curve];
@@ -197,13 +203,13 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         if (friendRequestAccepted[curve]) { delete friendRequestAccepted[curve]; }
     };
 
-    handlers['CANCEL_FRIEND_REQUEST'] = function (ctx, box, data, cb) {
+    userHandlers['CANCEL_FRIEND_REQUEST'] = function (ctx, box, data, cb) {
         var f = friendRequest[data.msg.author];
         if (!f) { return void cb(true); }
         cb(true, f);
     };
 
-    handlers['UNFRIEND'] = function (ctx, box, data, cb) {
+    userHandlers['UNFRIEND'] = function (ctx, box, data, cb) {
         var curve = data.msg.author;
         var friend = Messaging.getFriend(ctx.store.proxy, curve);
         if (!friend) { return void cb(true); }
@@ -216,7 +222,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         cb(true);
     };
 
-    handlers['UPDATE_DATA'] = function (ctx, box, data, cb) {
+    userHandlers['UPDATE_DATA'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var curve = msg.author;
         var friend = ctx.store.proxy.friends && ctx.store.proxy.friends[curve];
@@ -258,7 +264,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
     // Hide duplicates when receiving a SHARE_PAD notification:
     // Keep only one notification per channel: the stronger and more recent one
     var channels = {};
-    handlers['SHARE_PAD'] = function (ctx, box, data, cb) {
+    genericHandlers['SHARE_PAD'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var hash = data.hash;
         var content = msg.content;
@@ -306,19 +312,8 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         }
     };
 
-    // Hide duplicates when receiving a SUPPORT_MESSAGE notification
-    var supportMessage = false;
-    handlers['SUPPORT_MESSAGE'] = function (ctx, box, data, cb) {
-        if (supportMessage) { return void cb(true); }
-        supportMessage = true;
-        cb();
-    };
-    removeHandlers['SUPPORT_MESSAGE'] = function () {
-        supportMessage = false;
-    };
-
     // Incoming edit rights request: add data before sending it to inner
-    handlers['REQUEST_PAD_ACCESS'] = function (ctx, box, data, cb) {
+    userHandlers['REQUEST_PAD_ACCESS'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -346,7 +341,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         cb(false);
     };
 
-    handlers['GIVE_PAD_ACCESS'] = function (ctx, box, data, cb) {
+    userHandlers['GIVE_PAD_ACCESS'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -365,7 +360,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         cb(false);
     };
 
-    handlers['ADD_TO_ACCESS_LIST'] = function(ctx, common, data, cb) {
+    genericHandlers['ADD_TO_ACCESS_LIST'] = function(ctx, common, data, cb) {
 
         var msg = data.msg;
         var content = msg.content;
@@ -387,7 +382,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
 
     // Hide duplicates when receiving an ADD_OWNER notification:
     var addOwners = {};
-    handlers['ADD_OWNER'] = function (ctx, box, data, cb) {
+    userHandlers['ADD_OWNER'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -420,7 +415,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         }
     };
 
-    handlers['RM_OWNER'] = function (ctx, box, data, cb) {
+    userHandlers['RM_OWNER'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -449,7 +444,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
     };
 
     var invitedTo = {};
-    handlers['INVITE_TO_TEAM'] = function (ctx, box, data, cb) {
+    userHandlers['INVITE_TO_TEAM'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -490,7 +485,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         delete invitedTo[channel];
     };
 
-    handlers['KICKED_FROM_TEAM'] = function (ctx, box, data, cb) {
+    userHandlers['KICKED_FROM_TEAM'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -506,7 +501,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         cb(false);
     };
 
-    handlers['INVITE_TO_TEAM_ANSWER'] = function (ctx, box, data, cb) {
+    userHandlers['INVITE_TO_TEAM_ANSWER'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -551,7 +546,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         cb(true);
     };
 
-    handlers['TEAM_EDIT_RIGHTS'] = function (ctx, box, data, cb) {
+    userHandlers['TEAM_EDIT_RIGHTS'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -582,7 +577,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         } catch (e) { console.error(e); }
     };
 
-    handlers['OWNED_PAD_REMOVED'] = function (ctx, box, data, cb) {
+    userHandlers['OWNED_PAD_REMOVED'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -607,13 +602,13 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
     };
 
     // Make sure "todo migration" notifications are from yourself
-    handlers['MOVE_TODO'] = function (ctx, box, data, cb) {
+    userHandlers['MOVE_TODO'] = function (ctx, box, data, cb) {
         var curve = ctx.store.proxy.curvePublic;
         if (data.msg.author !== curve) { return void cb(true); }
         cb();
     };
 
-    handlers["SAFE_LINKS_DEFAULT"] = function (ctx, box, data, cb) {
+    userHandlers["SAFE_LINKS_DEFAULT"] = function (ctx, box, data, cb) {
         var curve = ctx.store.proxy.curvePublic;
         if (data.msg.author !== curve) { return void cb(true); }
         cb();
@@ -622,7 +617,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
     // Hide duplicates when receiving a form notification:
     // Keep only one notification per channel
     var formNotifs = {};
-    handlers['FORM_RESPONSE'] = function (ctx, box, data, cb) {
+    genericHandlers['FORM_RESPONSE'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var hash = data.hash;
         var content = msg.content;
@@ -674,10 +669,9 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
             delete formNotifs[channel];
         }
     };
-    // Hide duplicates when receiving a SHARE_PAD notification:
-    // Keep only one notification per channel: the stronger and more recent one
+
     var comments = {};
-    handlers['COMMENT_REPLY'] = function (ctx, box, data, cb) {
+    userHandlers['COMMENT_REPLY'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var hash = data.hash;
         var content = msg.content;
@@ -735,7 +729,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
     // Hide duplicates when receiving a SHARE_PAD notification:
     // Keep only one notification per channel: the stronger and more recent one
     var mentions = {};
-    handlers['MENTION'] = function (ctx, box, data, cb) {
+    userHandlers['MENTION'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var hash = data.hash;
         var content = msg.content;
@@ -787,14 +781,14 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
 
 
     // Broadcast
-    handlers['BROADCAST_MAINTENANCE'] = function (ctx, box, data, cb) {
+    bcastHandlers['BROADCAST_MAINTENANCE'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var uid = msg.uid;
         ctx.Store.onMaintenanceUpdate(uid);
         cb(true);
     };
     var activeSurvey;
-    handlers['BROADCAST_SURVEY'] = function (ctx, box, data, cb) {
+    bcastHandlers['BROADCAST_SURVEY'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
         var uid = msg.uid;
@@ -808,7 +802,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         cb(dismiss, old);
     };
     var activeCustom;
-    handlers['BROADCAST_CUSTOM'] = function (ctx, box, data, cb) {
+    bcastHandlers['BROADCAST_CUSTOM'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var uid = msg.uid;
         var old = activeCustom;
@@ -819,7 +813,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         };
         cb(false, old);
     };
-    handlers['BROADCAST_DELETE'] = function (ctx, box, data, cb) {
+    bcastHandlers['BROADCAST_DELETE'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -835,7 +829,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
     };
 
     var sfDeleted = {};
-    handlers['SF_DELETED'] = function (ctx, box, data, cb) {
+    genericHandlers['SF_DELETED'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
         var teamId = content.team;
@@ -860,7 +854,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
     };
 
     var msgNotif = {};
-    handlers['SEND_CHAT_MESSAGE'] = function (ctx, box, data, cb) {
+    userHandlers['SEND_CHAT_MESSAGE'] = function (ctx, box, data, cb) {
 
         var msgSender = data.msg.author;
 
@@ -876,7 +870,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
     };
 
     // New support
-    handlers['NEW_TICKET'] = function (ctx, box, data, cb) {
+    genericHandlers['NEW_TICKET'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
         if (!content.time) { content.time = data.time; }
@@ -893,7 +887,7 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         support.addAdminTicket(content, cb);
     };
     var supportNotif, adminSupportNotif;
-    handlers['NOTIF_TICKET'] = function (ctx, box, data, cb) {
+    genericHandlers['NOTIF_TICKET'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
         if (!content.time) { content.time = data.time; }
@@ -944,14 +938,14 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         if (adminSupportNotif && adminSupportNotif.channel === id) { adminSupportNotif = undefined; }
     };
 
-    handlers['ADD_MODERATOR'] = function (ctx, box, data, cb) {
+    userHandlers['ADD_MODERATOR'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
         var support = Util.find(ctx, ['store', 'modules', 'support']);
         support.updateAdminKey(content, cb);
     };
-    handlers['MODERATOR_NEW_KEY'] = function (ctx, box, data, cb) {
+    userHandlers['MODERATOR_NEW_KEY'] = function (ctx, box, data, cb) {
         var msg = data.msg;
         var content = msg.content;
 
@@ -959,6 +953,13 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
         support.updateAdminKey(content, function () {
             cb(true); // Always dismiss, this should be invisible
         });
+    };
+
+    const typeMap = {
+        'notifications': userHandlers,
+        'supportteam': supportHandlers,
+        'broadcast': bcastHandlers,
+        'team': teamHandlers
     };
 
     return {
@@ -987,6 +988,13 @@ const factory = (Messaging, Hash, Util, Crypto, Block) => {
             }
 
             var type = data.msg.type;
+
+            const boxType = (box.type || '').split('-')[0]; // team-{teamId}
+            const boxHandlers = typeMap[boxType] || {};
+            const handlers = {
+                ...genericHandlers,
+                ...boxHandlers
+            };
 
             if (handlers[type]) {
                 try {
