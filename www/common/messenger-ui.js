@@ -354,6 +354,10 @@ define([
             }).click(function () {
                 UI.confirm(Messages.contacts_confirmRemoveHistory, function (yes) {
                     if (!yes) { return; }
+                    if (!state.channels[id].messages.length) {
+                        UI.alert("No messages available to delete");
+                        return;
+                    }
 
                     execCommand('CLEAR_OWNED_CHANNEL', id, function (e) {
                         if (e) {
@@ -384,10 +388,12 @@ define([
                 data.isFriendChat ? removeHistory : undefined
             ];
             if (isApp) {
+                var canClearHistory = data.isTeamChat && toolbar && toolbar.canClearHistory;
                 headerContent = [
                     backButton,
                     h('div.cp-app-contacts-header-title', Messages.contacts_padTitle),
-                    moreHistory
+                    moreHistory,
+                    canClearHistory ? removeHistory : undefined
                 ];
             }
             var header = h('div.cp-app-contacts-header', headerContent);
