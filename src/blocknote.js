@@ -10,8 +10,9 @@ import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdate
 import { withCollaboration, YjsThreadStore} from '@blocknote/core/yjs';
 import { CommentsExtension, DefaultThreadStoreAuth} from "@blocknote/core/comments";
 import { BlockNoteView } from '@blocknote/mantine';
-import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems } from '@blocknote/react';
+import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useExtension, useExtensionState, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems } from '@blocknote/react';
 import { codeBlockOptions, syntaxHighlighter } from '@blocknote/code-block';
+import { FilePanelExtension } from '@blocknote/core/extensions';
 import { Alert, Menu } from '@mantine/core';
 import * as locales from '@blocknote/core/locales';
 import { createReactMathBlockSpec, createReactInlineMathSpec, getMathSlashMenuItems, locales as mathLocales } from '@blocknote/math-block';
@@ -20,12 +21,37 @@ import { ColumnBlock, getMultiColumnSlashMenuItems, multiColumnDropCursor, local
 import '@blocknote/math-block/style.css';
 import '@blocknote/mantine/style.css';
 
+const CRYPTDRIVE_FILE_BLOCKS = ['image', 'video', 'audio', 'file'];
 
-const HideOnImage = ({ children }) => {
+const uploadCryptDriveFile = (uploadFromCryptDrive, blockType, apply) => {
+    uploadFromCryptDrive (blockType, (data) => {
+        if(!data?.url) { return; }
+        apply({ name: data.name, url: data.url});
+    });
+};
+
+const HideOnFile = ({ children }) => {
     const editor = useEditor();
     const selected = useSelectedBlocks(editor);
-    if (selected.some(b => b.type === 'image')) { return null; }
+    if (selected.some((block) => CRYPTDRIVE_FILE_BLOCKS.includes(block.type))) { return null; }
     return children;
+};
+
+// Replace BlockNote file panel with CryptDrive picker
+const cryptDriveFilePanel = ({ uploadFromCryptDrive }) => {
+    const editor = useEditor();
+    const filePanel = useExtension(FilePanelExtension);
+    const blockId = useExtensionState(FilePanelExtension);
+    React.useEffect(() => {
+        if (!blockId) { return; }
+        const block = editor.getBlock(blockId);
+        filePanel.closeMenu();
+        if(!CRYPTDRIVE_FILE_BLOCKS.includes(block?.type)) { return; }
+        uploadCryptDriveFile(uploadFromCryptDrive, block.type, (props) => {
+            editor.updateBlock(block, {props});
+        });
+    }, [blockId]);
+    return null;
 };
 
 const CryptDriveFileButton = ({ dictKey, icon, onAction }) => {
@@ -47,16 +73,13 @@ const CryptDriveFileButton = ({ dictKey, icon, onAction }) => {
     });
 };
 
-const CryptDriveReplaceButton = ({uploadImageFromCryptDrive}) => {
+const CryptDriveReplaceButton = ({uploadFromCryptDrive}) => {
     return React.createElement(CryptDriveFileButton, {
         dictKey: 'file_replace',
         icon: 'square-pen',
-        onAction: (editor, selectedImg) => {
-            uploadImageFromCryptDrive((data) => {
-                if (!data?.url) { return; }
-                editor.updateBlock(selectedImg, {
-                    props: { name: data.name, url: data.url },
-                });
+        onAction: (editor, block) => {
+            uploadCryptDriveFile (uploadFromCryptDrive, block.type, (props) => {
+                editor.updateBlock(block, {props});
             });
         }
     });
@@ -125,25 +148,30 @@ const schema = withMultiColumn(withPageBreak(BlockNoteSchema.create().extend({
     }
 })));
 
-const getCryptDriveMenuItems = (editor, uploadImageFromCryptDrive) => {
+const cryptDriveItem = (item, editor, uploadFromCryptDrive) => {
+    if(!CRYPTDRIVE_FILE_BLOCKS.includes(item.key)) { return item; }
+    const pdfLabel = item.key === 'file' ? {
+        title: 'PDF',
+        subtext: 'Upload a PDF file from your CryptDrive'
+    } : {};
+    return {
+        ...item,
+        ...pdfLabel,
+        group: 'CryptDrive',
+        onItemClick: () => {
+            uploadCryptDriveFile(uploadFromCryptDrive, item.key, (props) => {
+                insertOrUpdateBlockForSlashMenu(editor, {
+                    type: item.key,
+                    props
+                });
+            });
+        }
+    };
+};
+
+const getCryptDriveMenuItems = (editor, uploadFromCryptDrive) => {
     const items = getDefaultReactSlashMenuItems(editor)
-        .filter((item) => !['video', 'audio', 'file'].includes(item.key))
-        .map((item) => {
-            if (item.key !== 'image') { return item; }
-            return {
-                ...item,
-                group: 'CryptDrive',
-                onItemClick: () => {
-                    uploadImageFromCryptDrive((data) => {
-                        if (!data?.url) { return; }
-                        insertOrUpdateBlockForSlashMenu(editor, {
-                            type: 'image',
-                            props: { name: data.name, url: data.url },
-                        });
-                    });
-                },
-            };
-        });
+        .map((item) => cryptDriveItem(item, editor, uploadFromCryptDrive));
     const calloutItem = {
         key: 'callout',
         title: 'Callout',
@@ -190,12 +218,13 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
         options.collaboration ? withCollaboration(options) : options
     );
     const root = createRoot(element);
-    const { uploadImageFromCryptDrive, downloadImage, ...viewProps } = view;
+    const { uploadFromCryptDrive, downloadImage, ...viewProps } = view;
     root.render(React.createElement(BlockNoteView, {...viewProps, editor, filePanel: false, slashMenu: false, formattingToolbar: false },
+            React.createElement(cryptDriveFilePanel, {uploadFromCryptDrive}),
             React.createElement(SuggestionMenuController, {
                 triggerCharacter: '/',
                 getItems: async (query) => filterSuggestionItems(
-                    getCryptDriveMenuItems(editor, uploadImageFromCryptDrive),
+                    getCryptDriveMenuItems(editor, uploadFromCryptDrive),
                     query
                 ),
             }),
@@ -203,8 +232,8 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
                 formattingToolbar: () => React.createElement(FormattingToolbar, null, 
                     getFormattingToolbarItems()
                     //hide comment option for images (no blocknote support, only for inline text)
-                    .map((item) => (item.key === 'addCommentButton' ? React.createElement(HideOnImage, {key: item.key}, item) : item))
-                    .map((item) => (item.key === 'replaceFileButton' ? React.createElement(CryptDriveReplaceButton, {key: 'replaceFileButton', uploadImageFromCryptDrive}) : item))
+                    .map((item) => (item.key === 'addCommentButton' ? React.createElement(HideOnFile, {key: item.key}, item) : item))
+                    .map((item) => (item.key === 'replaceFileButton' ? React.createElement(CryptDriveReplaceButton, {key: 'replaceFileButton', uploadFromCryptDrive}) : item))
                     .map((item) => (item.key === 'fileDownloadButton'? React.createElement(CryptDriveDownloadButton, {key: 'fileDownloadButton', downloadImage}): item))
                 )
             }),

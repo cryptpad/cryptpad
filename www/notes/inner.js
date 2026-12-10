@@ -40,6 +40,12 @@ define([
         if (!window.CP_DEV_MODE) { return; }
         console.error(x, type);
     };
+    const CRYPTDRIVE_FILE_TYPES = {
+        image: ['image/png', 'image/jpeg'],
+        video: ['video/'],
+        audio: ['audio/'],
+        file: ['application/pdf']
+    };
 
     // This is the main initialization loop
     const onFrameworkReady = (framework) => {
@@ -49,13 +55,13 @@ define([
         const userData = metadataMgr.getUserData();
         const $container = $('#cp-app-notes-editor');
 
-        const uploadImageFromCryptDrive = (cb) => {
+        const uploadFromCryptDrive = (blockType, cb) => {
+            const fileType = CRYPTDRIVE_FILE_TYPES[blockType];
+            if (!fileType) { return; }
             common.openFilePicker({
                 types: ['file'],
                 where: ['root'],
-                filter: {
-                    fileType: ['image/png', 'image/jpeg']
-                }
+                filter: { fileType: fileType }
             }, (data) => {
                 if (!data || data.type !== 'file') { return; }
                 common.setPadAttribute('atime', +new Date(), null, data.href);
@@ -109,7 +115,7 @@ define([
                 view: {
                     editable: !priv.readOnly,
                     theme: window.CryptPad_theme === 'dark' ? 'dark' : 'light',
-                    uploadImageFromCryptDrive,
+                    uploadFromCryptDrive,
                     downloadImage: ImageUtil.downloadImage
                 },
                 collaboration: {
