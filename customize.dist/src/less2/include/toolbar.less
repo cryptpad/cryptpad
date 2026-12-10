@@ -635,8 +635,14 @@
                     align-items: center;
                     gap: 6px;
                     flex-shrink: 0;
+                    position: relative;
+                    .cp-toolbar-notifications,
+                    .cp-toolbar-maintenance,
+                    .cp-toolbar-user-dropdown {
+                        position: static;
+                    }
                     .cp-dropdown-content {
-                        top: ~"calc(100% + 4px)";
+                        max-width: ~"calc(100vw - 10px)";
                     }
                     .cp-toolbar-notifications, .cp-toolbar-maintenance {
                         height: @variables_mobile_button-size;
@@ -1412,6 +1418,17 @@
                 flex-shrink: 0;
                 padding: 0;
                 margin: 0;
+            }
+            .cp-toolbar-bottom-right {
+                position: relative;
+                .cp-dropdown-container {
+                    position: static;
+                    .cp-dropdown-content {
+                        right: 0;
+                        left: auto;
+                        max-width: ~"calc(100vw - 14px)";
+                    }
+                }
             }
             .cp-toolbar-bottom-left button,
             .cp-toolbar-bottom-mid button {

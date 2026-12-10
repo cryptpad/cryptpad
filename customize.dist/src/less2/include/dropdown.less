@@ -5,6 +5,7 @@
  */
 
 @import (reference) "./colortheme-all.less";
+@import (reference) "./browser.less";
 @import (reference) "./tools.less";
 @import (reference) "./avatar.less";
 
@@ -92,6 +93,10 @@
             font: @dropdown_font;
             line-height: 1em;
 
+            @media screen and (max-width: @browser_media-medium-screen),
+            screen and (max-height: @browser_media-short-screen) {
+                min-width: 220px;
+            }
             &.cp-dropdown-submenu {
                 top: 0;
                 left: 250px;
