@@ -7,6 +7,8 @@
 @import (reference) "../../customize/src/less2/include/framework.less";
 @import (reference) "../../customize/src/less2/include/tools.less";
 @import (reference) "../../customize/src/less2/include/avatar.less";
+@import (reference) "../../customize/src/less2/include/variables.less";
+@import (inline) "../common/blocknote.css";
 
 // body
 &.cp-app-notes {
@@ -23,12 +25,39 @@
 
     #cp-app-notes-editor {
         display: flex;
-
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+        z-index: 0;
         #cp-notes-content {
             flex: 1;
-            textarea {
-                height: 300px;
-                width: 800px;
+            min-height: 0;
+            overflow: auto;
+            .cp-callout-icon svg.lucide { width: @variables_icon_width; height: @variables_icon_height; margin-right: 0; }
+            .cp-callout.mantine-Alert-root { overflow: visible; }
+            .cp-callout .mantine-Menu-dropdown { z-index: 1000; }
+            .bn-thread .bn-comment-editor .bn-editor {
+                min-height: 0;
+                max-width: none;
+                margin: 0;
+                padding: 4px 8px;
+                background-color: transparent;
+                height: auto;
+                max-height: 200px;
+                overflow-y: auto;
+            }
+
+            .bn-editor {
+                min-height: 100%;
+                max-width: 52rem;
+                margin: 0 auto;
+                padding-top: 4rem;
+                padding-bottom: 40vh;
+                padding-inline: 54px 12px;
+                background-color: @cp_app-bg;
             }
         }
     }
