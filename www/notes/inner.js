@@ -98,17 +98,27 @@ define([
             const editorEl = h('div#cp-notes-content');
             $container.find('#cp-notes-content').remove();
             $container.append(editorEl);
-            const commentUserId = userData.curvePublic; // stable across sessions
+            const commentUserId = userData.curvePublic || `guest-${priv.clientId || Util.uid()}`; // fallback for guests
+            //const commentUserId = userData.curvePublic; // stable across sessions
             const usersMap = ydoc.getMap('users');
             const registerMe = () => usersMap.set(commentUserId, {
                 id: commentUserId,
-                username: user.name,
+                username: user.name || Messages.anonymous,
                 avatarUrl: '' // TODO 
             });
             registerMe();
             APP.registerCommentUser = registerMe;
 
-            const userStore = createUserStore(async (ids) => ids.map(id => usersMap.get(id)));
+            const userStore = createUserStore(async (ids) => {
+                console.log('resolving users', ids, [...usersMap.keys()]);
+                return ids.map((id) => usersMap.get(id) || {
+                    id,
+                    username: Messages.anonymous,
+                    avatarUrl: ''
+                });
+            });
+            //preload userIds for the sidebar
+            await userStore.loadUsers([...usersMap.keys()]);
             APP.editor = currentEditor = BlockNote.useBlockNoteEditor(editorEl, {
                 trailingBlock: true,
                 resolveFileUrl: ImageUtil.resolveImageUrl,

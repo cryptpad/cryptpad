@@ -10,14 +10,14 @@ import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdate
 import { withCollaboration, YjsThreadStore} from '@blocknote/core/yjs';
 import { CommentsExtension, DefaultThreadStoreAuth} from "@blocknote/core/comments";
 import { BlockNoteView } from '@blocknote/mantine';
-import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, useComponentsContext, useExtension, useExtensionState, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems } from '@blocknote/react';
+import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, ThreadsSidebar, useComponentsContext, useExtension, useExtensionState, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems } from '@blocknote/react';
 import { codeBlockOptions, syntaxHighlighter } from '@blocknote/code-block';
 import { FilePanelExtension } from '@blocknote/core/extensions';
 import { Alert, Menu } from '@mantine/core';
 import * as locales from '@blocknote/core/locales';
 import { createReactMathBlockSpec, createReactInlineMathSpec, getMathSlashMenuItems, locales as mathLocales } from '@blocknote/math-block';
 import { createReactDiagramBlockSpec, getDiagramSlashMenuItems, locales as diagramLocales } from "@blocknote/diagram-block";
-import { ColumnBlock, getMultiColumnSlashMenuItems, multiColumnDropCursor, locales as multiColumnLocales, withMultiColumn } from "@blocknote/xl-multi-column";
+import { getMultiColumnSlashMenuItems, multiColumnDropCursor, locales as multiColumnLocales, withMultiColumn } from "@blocknote/xl-multi-column";
 import '@blocknote/math-block/style.css';
 import '@blocknote/mantine/style.css';
 
@@ -231,13 +231,13 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
             React.createElement(FormattingToolbarController, {
                 formattingToolbar: () => React.createElement(FormattingToolbar, null, 
                     getFormattingToolbarItems()
-                    //hide comment option for images (no blocknote support, only for inline text)
+                    //hide comment option for media elements (no blocknote support, only for inline text)
                     .map((item) => (item.key === 'addCommentButton' ? React.createElement(HideOnFile, {key: item.key}, item) : item))
                     .map((item) => (item.key === 'replaceFileButton' ? React.createElement(CryptDriveReplaceButton, {key: 'replaceFileButton', uploadFromCryptDrive}) : item))
                     .map((item) => (item.key === 'fileDownloadButton'? React.createElement(CryptDriveDownloadButton, {key: 'fileDownloadButton', downloadImage}): item))
                 )
             }),
-            //React.createElement(ThreadsSidebar, { filter: 'open', sort: 'position' })
+            comments ? React.createElement(ThreadsSidebar, { filter: 'open', sort: 'position' }) : null // only show open comments - to be changed?
         )
     );
 
