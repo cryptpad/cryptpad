@@ -10,7 +10,7 @@ import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdate
 import { withCollaboration, YjsThreadStore} from '@blocknote/core/yjs';
 import { CommentsExtension, DefaultThreadStoreAuth} from "@blocknote/core/comments";
 import { BlockNoteView } from '@blocknote/mantine';
-import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, ThreadsSidebar, useComponentsContext, useExtension, useExtensionState, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems } from '@blocknote/react';
+import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, ThreadsSidebar, FloatingComposerController, useComponentsContext, useExtension, useExtensionState, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems } from '@blocknote/react';
 import { codeBlockOptions, syntaxHighlighter } from '@blocknote/code-block';
 import { FilePanelExtension } from '@blocknote/core/extensions';
 import { Alert, Menu } from '@mantine/core';
@@ -219,8 +219,9 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
     );
     const root = createRoot(element);
     const { uploadFromCryptDrive, downloadImage, ...viewProps } = view;
-    root.render(React.createElement(BlockNoteView, {...viewProps, editor, filePanel: false, slashMenu: false, formattingToolbar: false },
+    root.render(React.createElement(BlockNoteView, {...viewProps, editor, filePanel: false, slashMenu: false, formattingToolbar: false, comments: false}, // comments = false just hides the floating thread card
             React.createElement(cryptDriveFilePanel, {uploadFromCryptDrive}),
+            comments ? React.createElement(FloatingComposerController) : null,
             React.createElement(SuggestionMenuController, {
                 triggerCharacter: '/',
                 getItems: async (query) => filterSuggestionItems(
