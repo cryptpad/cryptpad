@@ -172,9 +172,19 @@ define([
 
             var parsed = Hash.parsePadUrl(data.href || data.roHref || '');
             var isPad = parsed.hashData && parsed.hashData.type === 'pad';
-            if (isPad) {
-                snapshotWarning.innerText = Messages.trimHistory_snapshotWarning;
-            }
+            common.getPad({
+                hash: parsed.hash,
+                opts: {
+                    password: data.password
+                }
+            }, (err, val) => {
+                if (err) { /*TODO*/ }
+                const content = Util.tryParse(val);
+                if (isPad && content.metadata.snapshots) {
+                    snapshotWarning.innerText = Messages.trimHistory_snapshotWarning;
+                }
+            });
+
 
             var $button = $(button);
             UI.confirmButton(button, {
