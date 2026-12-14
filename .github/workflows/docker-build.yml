@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2025 2023 XWiki CryptPad Team <contact@cryptpad.org> and contributors
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+name: Build & Publish Docker Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Git tag to build'
+        required: true
+        type: string
+      push_latest:
+        description: 'Also push image as "latest"'
+        type: boolean
+        default: false
+
+env:
+  REGISTRY_IMAGE: cryptpad/cryptpad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 1
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push (${{ inputs.tag }})
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.REGISTRY_IMAGE }}:${{ inputs.tag }}
+
+      # - name: Build and push (latest)
+      #   uses: docker/build-push-action@v6
+      #   if: ${{ inputs.push_latest }}
+      #   with:
+      #     context: .
+      #     push: true
+      #     tags: ${{ env.REGISTRY_IMAGE }}:latest
