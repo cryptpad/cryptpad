@@ -1093,6 +1093,7 @@ define([
             const $spinnerMessage = $('#' + LOADING).find('#cp-loading-spinner-message').hide();
             $message.removeClass('cp-error-message cp-error-message-alt');
             $message.hide().text('');
+            $loading.find('.cp-loading-actions').remove();
             if (loadingText) {
                 $spinnerMessage.show().text(loadingText);
             }
@@ -1157,7 +1158,9 @@ define([
             errorCls = true;
             $error.html(error || Messages.error);
         }
-        if (actions) { $error.after(actions); };
+        if (actions) {
+            $error.after($('<div>', {'class': 'cp-loading-actions'}).append(actions));
+        }
 
         if (errorCls) {
             const cls = transparent ? 'cp-error-message-alt'

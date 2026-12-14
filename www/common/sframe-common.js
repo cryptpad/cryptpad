@@ -459,6 +459,7 @@ define([
     funcs.setLoginRedirect = function (page) {
         // We have to logout before redirecting because otherwise Safari might keep
         // the guest SharedWorker alive
+        ctx.loginRedirecting = true;
         funcs.logout(() => {
             ctx.sframeChan.event('EV_SET_LOGIN_REDIRECT', page);
         });
@@ -1039,7 +1040,8 @@ define([
             } catch (e) {}
 
             ctx.sframeChan.on('EV_LOGOUT', function () {
-                if (window.CP_ownAccountDeletion) { return; }
+
+                if (window.CP_ownAccountDeletion || ctx.loginRedirecting) { return; }
                 $(window).on('keyup', function (e) {
                     if (e.keyCode === 27) {
                         UI.removeLoadingScreen();
