@@ -281,6 +281,10 @@ define([
 
         var setMode = exp.setMode = function (mode, cb) {
             if (!mode) { return; }
+
+            const valid = Modes.list.some(l => mode === l.mode);
+            if (!valid) { mode = 'gfm'; }
+
             exp.highlightMode = mode;
             if (mode === 'markdown') { mode = 'gfm'; }
             if (/text\/x/.test(mode)) {
