@@ -1408,6 +1408,14 @@ define([
         }, cb);
     };
 
+    const getPlaceholderProof = (uid, signKey) => {
+        const Nacl = window.nacl;
+        const key = Util.decodeBase64(signKey);
+        const msg = Util.decodeUTF8(uid);
+        const sig = Nacl.sign(msg, key);
+        return Util.encodeBase64(sig);
+    };
+
     common.changePadPassword = function (Crypt, Crypto, data, cb) {
         var href = data.href;
         var oldPassword = data.oldPassword;
@@ -1533,9 +1541,25 @@ define([
             }), optsGet);
             Cache.clearChannel(newSecret.channel, waitFor());
         }).nThen(function (waitFor) {
+            // If the new channel has a placeholder, prove that we know
+            // the edit key of the current document to write at the same
+            // location
+            common.anonRpcMsg('GET_PLACEHOLDER_UID', {
+                channel: newSecret.channel
+            }, waitFor(function (err, res) {
+                if (err) { return; } // No placeholder: continue
+                const uid = res[0];
+                const signKey = newSecret?.keys?.signKey;
+                if (!uid || !signKey) { return; } // No uid: continue
+                const sig = getPlaceholderProof(uid, signKey);
+                optsPut.metadata.forcePlaceholder = sig;
+            }));
+        }).nThen(function (waitFor) {
             optsPut.metadata.restricted = oldMetadata.restricted;
             optsPut.metadata.allowed = oldMetadata.allowed;
-            if (!newPassword) { optsPut.metadata.forcePlaceholder = true; }
+            if (!newPassword) { // Support old pads
+                optsPut.metadata.forcePlaceholder ||= true;
+            }
             Crypt.put(newHash, cryptgetVal, waitFor(function (err) {
                 if (err) {
                     if (err === "EDELETED") { err = "PASSWORD_ALREADY_USED"; }
@@ -1579,7 +1603,10 @@ define([
             common.removeOwnedChannel({
                 channel: oldChannel,
                 teamId: teamId,
-                reason: 'PASSWORD_CHANGE',
+                reason: {
+                    code: 'PASSWORD_CHANGE',
+                    validateKey: oldSecret?.keys?.validateKey
+                }
             }, waitFor(function (obj) {
                 if (obj && obj.error) {
                     waitFor.abort();
@@ -1938,9 +1965,25 @@ define([
             }));
             Cache.clearChannel(newSecret.channel, waitFor());
         }).nThen(function (waitFor) {
+            // If the new channel has a placeholder, prove that we know
+            // the edit key of the current document to write at the same
+            // location
+            common.anonRpcMsg('GET_PLACEHOLDER_UID', {
+                channel: newSecret.channel
+            }, waitFor(function (err, res) {
+                if (err) { return; } // No placeholder: continue
+                const uid = res[0];
+                const signKey = newSecret?.keys?.signKey;
+                if (!uid || !signKey) { return; } // No uid: continue
+                const sig = getPlaceholderProof(uid, signKey);
+                optsPut.metadata.forcePlaceholder = sig;
+            }));
+        }).nThen(function (waitFor) {
             // The new rt channel is ready, we can create the new chainpad
 
-            if (!newPassword) { optsPut.metadata.forcePlaceholder = true; }
+            if (!newPassword) { // Support old pads
+                optsPut.metadata.forcePlaceholder ||= true;
+            }
             Crypt.put(newHash, JSON.stringify(cryptgetVal), waitFor(function (err) {
                 if (err) {
                     waitFor.abort();
