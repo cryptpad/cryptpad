@@ -142,6 +142,8 @@ define([
         const addOfficeJS = (version) => {
             if (typeof(version) === 'number') {
                 version = `v${version}/`;
+            } else if (!/^v[0-9]+\/$/.test(version)) {
+                version = `v${OOCurrentVersion.currentVersionNumber}/`,
             }
             var s = h('script', {
                 type:'text/javascript',
@@ -2364,7 +2366,9 @@ define([
                         },
                         comments: !lock && !readOnly,
                         hideRightMenu: true,
-                        uiTheme: window.CryptPad_theme === "dark" ? "theme-dark" : "theme-classic-light"
+                        uiTheme: window.CryptPad_theme === "dark" ? "theme-dark" : "theme-classic-light",
+                        macros: false,
+                        macrosMode: 'disable'
                     },
                     "user": {
                         "id": String(myOOId), //"c0c3bf82-20d7-4663-bf6d-7fa39c598b1d",
@@ -3495,7 +3499,7 @@ Uncaught TypeError: Cannot read property 'calculatedType' of null
                     var snapshots = md.snapshots = md.snapshots || {};
                     if (snapshots[hash]) { cb('EEXISTS'); return void UI.warn(Messages.snapshot_error_exists); }
                     snapshots[hash] = {
-                        title: title,
+                        title: String(title),
                         time: time
                     };
                     metadataMgr.updateMetadata(md);

@@ -175,7 +175,7 @@ define([
             });
             try {
                 var $d = $(d);
-                DiffMd.apply(DiffMd.render(md || '', true, true), $d, common);
+                DiffMd.apply(DiffMd.render(md || '', true, true), $d, common, true);
                 $d.addClass("cp-app-contacts-content");
 
                 // override link clicking, because we're in an iframe

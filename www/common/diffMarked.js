@@ -508,7 +508,7 @@ define([
         return patch;
     };
 
-    var plugins = {};
+    var _plugins = {};
 
     var removeMermaidClickables = function ($el) {
         // find all links in the tree and do the following for each one
@@ -527,7 +527,7 @@ define([
         $el.find('.clickable').removeClass('clickable');
     };
 
-    plugins.mermaid = {
+    _plugins.mermaid = {
         name: 'mermaid',
         attr: 'mermaid-source',
         render: function ($el) {
@@ -541,7 +541,7 @@ define([
         }
     };
 
-    plugins.markmap = {
+    _plugins.markmap = {
         name: 'markmap',
         attr: 'markmap-source',
         render:  function ($el) {
@@ -549,7 +549,7 @@ define([
         }
     };
 
-    plugins.mathjax = {
+    _plugins.mathjax = {
         name: 'mathjax',
         attr: 'mathjax-source',
         render: function renderMathjax ($el) {
@@ -604,7 +604,7 @@ define([
         };
     }());
 
-    plugins.less = {
+    _plugins.less = {
         name: 'less',
         attr: 'less-src',
         render: function renderLess ($el, opt) {
@@ -670,8 +670,10 @@ define([
         });
     };
 
-    DiffMd.apply = function (newHtml, $content, common) {
+    DiffMd.apply = function (newHtml, $content, common, restricted) {
         if (!sfCommon) { sfCommon = common; }
+
+        const plugins = restricted ? _plugins : {};
 
         var contextMenu = common.importMediaTagMenu();
         var id = $content.attr('id');
