@@ -17,7 +17,7 @@ define([
             'i.did.not.read.my.config@cryptpad.fr',
             developerEmail
         ].indexOf(Config.adminEmail) === -1;
-        var adminMailbox = Config.supportMailbox && LocalStore.isLoggedIn();
+        const adminMailbox = Config.supportMailboxKey && LocalStore.isLoggedIn();
 
         let contacts = [
             {
