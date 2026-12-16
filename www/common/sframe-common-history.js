@@ -664,8 +664,15 @@ define([
                 UI.clearTooltipsDelay();
             });
             $(restore).click(function () {
-                var restorePrompt = config.drive ? Messages.history_restoreDrivePrompt
-                                                 : Messages.history_restorePrompt;
+                var restorePrompt;
+                if (config.sharedFolder) {
+                    restorePrompt = Messages.history_restoreSfPrompt;
+                } else if (config.drive) {
+                    restorePrompt = Messages.history_restoreDrivePrompt;
+                } else {
+                    restorePrompt = Messages.history_restorePrompt;
+                }
+
                 UI.confirm(restorePrompt, function (yes) {
                     if (!yes) { return; }
                     var done = onRevert();

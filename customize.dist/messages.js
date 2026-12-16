@@ -157,6 +157,8 @@ define(req, function(AppConfig, Default, Language) {
         }
     };
 
+    Messages.history_restoreSfPrompt = "Are you sure you want to replace the current version of this shared folder with the displayed version?";
+
     return Messages;
 
 });

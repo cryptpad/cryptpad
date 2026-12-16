@@ -4733,6 +4733,10 @@ define([
                 events: {
                     onFolderClicked: function (clickedPath) {
                         // Check for shared folder restrictions
+                        if (history.isHistoryMode) {
+                            var $close = APP.histConfig.$toolbar.find('.cp-history-actions-last button').last();
+                            $close.click();
+                        }
                         var sfId = manager.isInSharedFolder(clickedPath);
                         if (sfId) {
                             if (!manager.folders[sfId]) {
