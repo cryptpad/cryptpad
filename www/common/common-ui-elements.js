@@ -896,7 +896,15 @@ define([
                 button = makeButton('print', 'cp-toolbar-icon-print', Messages.printButtonTitle2, Messages.printText);
                 break;
             case 'history':
-                button = makeButton('history', 'cp-toolbar-icon-history', Messages.historyButton, Messages.historyText, Messages.historyButton);
+                var historyButtonText;
+                if (APP.store && JSON.parse(APP.store["app-drive-lastOpened"])[2] === "root") {
+                    historyButtonText = Messages.historySfButton;
+                } else if (APP.store) {
+                    historyButtonText = Messages.historyDriveButton;
+                } else {
+                    historyButtonText = Messages.historyButton;
+                }
+                button = makeButton('history', 'cp-toolbar-icon-history', historyButtonText, Messages.historyText, Messages.historyButton);
                 if (data.histConfig) {
                     button.click(common.prepareFeedback(type)).on('click', function () {
                         common.getHistory(data.histConfig);

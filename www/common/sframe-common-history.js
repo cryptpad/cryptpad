@@ -518,8 +518,16 @@ define([
                 Icons.get('share'),
                 h('span', Messages.shareButton)
             ]);
-            var restoreTitle = config.drive ? Messages.history_restoreDriveTitle
-                                   : Messages.history_restoreTitle;
+            var restoreTitle;
+
+            if (config.sharedFolder) {
+                restoreTitle = Messages.history_restoreSfTitle;
+            } else if (config.drive) {
+                restoreTitle = Messages.history_restoreDriveTitle;
+            } else {
+                restoreTitle = Messages.history_restoreTitle;
+            }
+
             var restore = h('button', {
                 title: restoreTitle,
             }, [

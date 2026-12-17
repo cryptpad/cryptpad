@@ -157,7 +157,10 @@ define(req, function(AppConfig, Default, Language) {
         }
     };
 
-    Messages.history_restoreSfPrompt = "Are you sure you want to replace the current version of this shared folder with the displayed version?"; // XXX
+    Messages.historyDriveButton = "Display CryptDrive history"; // XXX
+    Messages.historySfButton = "Display the shared folder history";
+    Messages.history_restoreSfTitle = "Restore the selected version of the shared folder";
+    Messages.history_restoreSfPrompt = "Are you sure you want to replace the current version of this shared folder with the displayed version?";
 
     return Messages;
 
