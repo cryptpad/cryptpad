@@ -157,6 +157,8 @@ define(req, function(AppConfig, Default, Language) {
         }
     };
 
+    Messages.form_edited = "This form has been edited by its creator. Refresh to see changes";
+
     return Messages;
 
 });
