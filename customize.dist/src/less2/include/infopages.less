@@ -36,7 +36,7 @@ body.html {
     .font_main();
     @infopages_infobar-height: 64px;
     @infopages_padding: 32px;
-
+    @infopages_padding_mobile: 16px;
     // Basic setup for info pages, this should be used at the global level
     background-color: @cp_static-bg;
     color: @cp_static-fg;
@@ -75,6 +75,10 @@ body.html {
         font-size: 16px;
         padding-top: @infopages_padding;
         padding-bottom: @infopages_padding;
+        @media (max-width: 768px) {
+            padding-top: @infopages_padding_mobile;
+            padding-bottom: @infopages_padding_mobile;
+        }
         min-height: 75vh;
         max-width: 1200px;
         h1 {
@@ -82,7 +86,7 @@ body.html {
             margin-bottom: 0.5em;
         }
         h2 {
-            font-size: 1.8em;
+            font-size: 2em;
             margin-top: 20px;
             margin-bottom: 0.5em;
         }
@@ -101,8 +105,18 @@ body.html {
         .cp-page-title {
             h1 {
                 font-family: "IBM Plex Mono";
+                color: @cryptpad_text_col;
+                margin: 50px auto;
+            }
+            h2 {
+                font-family: "IBM Plex Mono";
                 color: @cp_static-title;
                 margin: 50px auto;
+            }
+            @media (max-width: 768px) {
+                h1, h2 {
+                    margin: 20px auto;
+                }
             }
         }
         p {
