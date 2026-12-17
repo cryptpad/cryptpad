@@ -1085,6 +1085,7 @@ define([
             const $spinnerMessage = $('#' + LOADING).find('#cp-loading-spinner-message').hide();
             $message.removeClass('cp-error-message cp-error-message-alt');
             $message.hide().text('');
+            $loading.find('.cp-loading-actions').remove();
             if (loadingText) {
                 $spinnerMessage.show().text(loadingText);
             }
@@ -1126,7 +1127,7 @@ define([
         $loading.find('.cp-loading-logo').hide();
         $loading.append(h('div.cp-loading-empty', [content]));
     };
-    UI.errorLoadingScreen = function (error, transparent, exitable, errorCls) {
+    UI.errorLoadingScreen = function (error, transparent, exitable, errorCls, actions) {
         if (error === 'Error: XDR encoding failure') {
             console.warn(error);
             return;
@@ -1148,6 +1149,9 @@ define([
         } else {
             errorCls = true;
             $error.html(error || Messages.error);
+        }
+        if (actions) {
+            $error.after($('<div>', {'class': 'cp-loading-actions'}).append(actions));
         }
 
         if (errorCls) {
