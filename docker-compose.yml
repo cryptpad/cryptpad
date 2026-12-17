@@ -8,6 +8,10 @@ services:
     image: "cryptpad/cryptpad:latest"
     hostname: cryptpad
     read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
 
     environment:
       - CPAD_MAIN_DOMAIN=https://your-main-domain.com
