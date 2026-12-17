@@ -130,8 +130,12 @@ define([
             return metadataMgr.getNetfluxId() + '-' + privateData.clientId;
         };
 
+        // Find the editor frame by its container, not by its position in
+        // window.frames. Other scripts (for example one injected by a proxy or by
+        // a browser extension) can add a frame before the editor.
         var getWindow = function () {
-            return window.frames && window.frames[0];
+            var ifr = document.querySelector('#cp-app-oo-editor > iframe');
+            return ifr && ifr.contentWindow;
         };
         var getEditor = function () {
             var w = getWindow();
@@ -1669,7 +1673,7 @@ define([
                         APP.onStrictSaveChanges();
                         return;
                     }
-                    var AscCommon = window.frames[0] && window.frames[0].AscCommon;
+                    var AscCommon = getWindow() && getWindow().AscCommon;
                     if (Util.find(AscCommon, ['CollaborativeEditing','m_bFast'])
                                 && APP.themeLocked) {
                         obj = APP.themeLocked;
@@ -1887,7 +1891,7 @@ define([
                                 APP.onStrictSaveChanges();
                                 return;
                             }
-                            var AscCommon = window.frames[0] && window.frames[0].AscCommon;
+                            var AscCommon = getWindow() && getWindow().AscCommon;
                             if (Util.find(AscCommon, ['CollaborativeEditing','m_bFast'])
                                         && APP.themeLocked) {
                                 obj = APP.themeLocked;
@@ -2008,7 +2012,7 @@ define([
             });
             var type = common.getMetadataMgr().getPrivateData().ooType;
             const images = editor
-                ? structuredClone(window.frames[0].AscCommon.g_oDocumentUrls.getUrls())
+                ? structuredClone(getWindow().AscCommon.g_oDocumentUrls.getUrls())
                 : {};
 
             // Fix race condition which could drop images sometimes
@@ -2020,7 +2024,7 @@ define([
             });
 
             // Add theme images
-            var theme = editor && window.frames[0].AscCommon.g_image_loader.map_image_index;
+            var theme = editor && getWindow().AscCommon.g_image_loader.map_image_index;
             if (theme) {
                 Object.keys(theme).forEach(function (url) {
                     if (!/^(\/|blob:|data:)/.test(url)) {
@@ -2034,7 +2038,7 @@ define([
                 type: type,
                 fileName: fileName,
                 outputFormat: format,
-                images: (editor && window.frames[0].AscCommon.g_oDocumentUrls.urls) || {},
+                images: (editor && getWindow().AscCommon.g_oDocumentUrls.urls) || {},
                 fonts: fonts,
                 fonts_files: files,
                 mediasSources: getMediasSources(),
@@ -2209,7 +2213,7 @@ define([
                     };
 
                     const localeToLCID = Object.fromEntries(
-                        Object.values(window.frames[0].AscCommon.g_aCultureInfos)
+                        Object.values(getWindow().AscCommon.g_aCultureInfos)
                             .map(info => [info.Name.toLowerCase(), info.LCID])
                     );
 
@@ -2505,7 +2509,7 @@ define([
                         // Fix: https://github.com/cryptpad/cryptpad/issues/1500
                         // Maybe OO was reloaded, but the CryptPad cache is still intact?
                         // -> Add the image to OnlyOffice again.
-                        const documentUrls = window.frames[0].AscCommon.g_oDocumentUrls;
+                        const documentUrls = getWindow().AscCommon.g_oDocumentUrls;
                         if (!(data.name in documentUrls.getUrls())) {
                             documentUrls.addImageUrl(data.name, blobUrl);
                         }
@@ -2546,7 +2550,7 @@ define([
                                     };
                                     reader.readAsArrayBuffer(res.content);
                                     debug("Adding CryptPad Image " + data.name + ": " +  blobUrl);
-                                    window.frames[0].AscCommon.g_oDocumentUrls.addImageUrl(data.name, blobUrl);
+                                    getWindow().AscCommon.g_oDocumentUrls.addImageUrl(data.name, blobUrl);
                                     resolve(blobUrl);
                                 } catch (e) {}
                             });
@@ -2768,7 +2772,7 @@ Uncaught TypeError: Cannot read property 'calculatedType' of null
                     // Fix: https://github.com/cryptpad/cryptpad/issues/1500
                     // Maybe OO was reloaded, but the CryptPad cache is still intact?
                     // -> Add the image to OnlyOffice again.
-                    const documentUrls = window.frames[0].AscCommon.g_oDocumentUrls;
+                    const documentUrls = getWindow().AscCommon.g_oDocumentUrls;
                     if (!(data.name in documentUrls.getUrls())) {
                         documentUrls.addImageUrl(data.name, blobUrl);
                     }
@@ -2809,7 +2813,7 @@ Uncaught TypeError: Cannot read property 'calculatedType' of null
                                 };
                                 reader.readAsArrayBuffer(res.content);
                                 debug("Adding CryptPad Image " + data.name + ": " +  blobUrl);
-                                window.frames[0].AscCommon.g_oDocumentUrls.addImageUrl(data.name, blobUrl);
+                                getWindow().AscCommon.g_oDocumentUrls.addImageUrl(data.name, blobUrl);
                                 callback(blobUrl);
                             } catch (e) {}
                         });
