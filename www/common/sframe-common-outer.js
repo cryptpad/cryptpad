@@ -84,7 +84,11 @@ define([
         // loading screen setup.
         var done = waitFor();
         var onMsg = function (msg) {
-            var data = typeof(msg.data) === "string" ? JSON.parse(msg.data) : msg.data;
+            if (msg.source !== $i[0].contentWindow) { return; }
+            var data;
+            try {
+                data = typeof(msg.data) === "string" ? JSON.parse(msg.data) : msg.data;
+            } catch (e) { return; }
             if (!data || data.q !== 'READY') { return; }
             window.removeEventListener('message', onMsg);
             var _done = done;
@@ -289,9 +293,16 @@ define([
                     });
                 };
 
-                var whenReady = waitFor(function (msg) {
+                // Every call of a waitFor() callback counts as one finished task,
+                // so the listener must not be one: messages from other sources
+                // (e.g. browser extensions) would advance the loading chain early.
+                var readyDone = waitFor();
+                var whenReady = function (msg) {
                     if (msg.source !== iframe) { return; }
-                    var data = typeof(msg.data) === "string" ? JSON.parse(msg.data) : msg.data;
+                    var data;
+                    try {
+                        data = typeof(msg.data) === "string" ? JSON.parse(msg.data) : msg.data;
+                    } catch (e) { return; }
                     if (!data || !data.txid) { return; }
                     // Remove the listener once we've received the READY message
                     window.removeEventListener('message', whenReady);
@@ -310,7 +321,8 @@ define([
                             sfc.event('EV_LOADING_ERROR', e);
                         };
                     }));
-                });
+                    readyDone();
+                };
                 window.addEventListener('message', whenReady);
 
                 Cryptpad.loading.onDriveEvent.reg(function (data) {
