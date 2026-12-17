@@ -161,6 +161,9 @@ define(req, function(AppConfig, Default, Language) {
     Messages.share_confirmation = "Successfully shared with {0}";
     Messages.access_confirmation = "{0} now has access to this document";
     Messages.access_removalConfirmation = "Removed access for {0}";
+    // XXX
+    Messages.guestLoginPrompt = "<a>Log in</a> if you think your account should be able to access it.";
+
     return Messages;
 
 });
