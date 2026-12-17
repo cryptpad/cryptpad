@@ -897,9 +897,9 @@ define([
                 break;
             case 'history':
                 var historyButtonText;
-                if (APP.store && JSON.parse(APP.store["app-drive-lastOpened"])[2] === "root") {
+                if (window.APP.store && JSON.parse(window.APP.store["app-drive-lastOpened"])[2] === "root") {
                     historyButtonText = Messages.historySfButton;
-                } else if (APP.store) {
+                } else if (window.APP.store) {
                     historyButtonText = Messages.historyDriveButton;
                 } else {
                     historyButtonText = Messages.historyButton;
