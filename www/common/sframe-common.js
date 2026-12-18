@@ -459,6 +459,7 @@ define([
     funcs.setLoginRedirect = function (page) {
         // We have to logout before redirecting because otherwise Safari might keep
         // the guest SharedWorker alive
+        ctx.loginRedirecting = true;
         funcs.logout(() => {
             ctx.sframeChan.event('EV_SET_LOGIN_REDIRECT', page);
         });
@@ -514,7 +515,9 @@ define([
     funcs.createPad = function (cfg, cb) {
         //var priv = ctx.metadataMgr.getPrivateData();
         if (AppConfig.disableAnonymousPadCreation && !funcs.isLoggedIn()) {
-            return void UI.errorLoadingScreen(Messages.mustLogin);
+            return void UI.errorLoadingScreen(Messages.mustLogin, false, function () {
+                funcs.setLoginRedirect('login');
+            }, true, UIElements.getLoginButton(funcs));
         }
         ctx.sframeChan.query("Q_CREATE_PAD", {
             owned: cfg.owned,
@@ -1008,10 +1011,9 @@ define([
                 }
                 var mustLogin = privateData.registeredOnly;
                 if (mustLogin) {
-                    UI.alert(Messages.mustLogin, function () {
+                    return void UI.errorLoadingScreen(Messages.mustLogin, false, function () {
                         funcs.setLoginRedirect('login');
-                    }, {forefront: true});
-                    return;
+                    }, true, UIElements.getLoginButton(funcs));
                 }
                 var blocked = privateData.premiumOnly && privateData.isNewFile;
                 if (blocked) {
@@ -1038,7 +1040,8 @@ define([
             } catch (e) {}
 
             ctx.sframeChan.on('EV_LOGOUT', function () {
-                if (window.CP_ownAccountDeletion) { return; }
+
+                if (window.CP_ownAccountDeletion || ctx.loginRedirecting) { return; }
                 $(window).on('keyup', function (e) {
                     if (e.keyCode === 27) {
                         UI.removeLoadingScreen();

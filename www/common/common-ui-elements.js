@@ -3443,6 +3443,7 @@ define([
 
         var todo = function () {
             crowdfundingState = true;
+            if ($('.cp-error-message:visible').length) { return; }
             var recordShown = function () {
                 common.getSframeChannel().query('Q_RECORD_CROWDFUNDING_SHOWN', {}, function () {});
             };
@@ -4860,6 +4861,15 @@ define([
         return h('div.cp-drive-tree', content);
     };
 
+    UIElements.getLoginButton = function (common) {
+        var btn = $('<button>', {
+            'class': 'btn btn-success',
+            'style': 'margin-top: 10px'
+        }).text(Messages.login_login);
+        $(btn).click(function () { common.setLoginRedirect('login'); });
+
+        return btn;
+    };
 
     return UIElements;
 });
