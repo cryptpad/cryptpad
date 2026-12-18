@@ -48,6 +48,12 @@ define([
                     _cb(hash);
                 };
             }
+            if (obj.cmd === 'CREATE_METADATA') {
+                obj.data.metadata = {
+                    validateKey: Utils.secret.keys.validateKey,
+                    linked: Utils.secret.channel
+                };
+            }
             execCommand(obj, cb);
         });
 

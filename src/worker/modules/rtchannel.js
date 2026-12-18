@@ -20,6 +20,50 @@ const factory = (Feedback, Util) => {
         ctx.emit('HISTORY_SYNCED', {}, [client]);
     };
 
+    const createMetadata = (ctx, data, clientId, cb) => {
+        const network = ctx.store.network;
+        const hk = network.historyKeeper;
+
+        const { channel, metadata } = data;
+
+        const c = ctx.clients[clientId];
+        if (!c && !c.padChan) { return void cb({error: 'EINVAL'}); }
+
+        var txid = Math.floor(Math.random() * 1000000);
+        var cfg = {
+            txid: txid,
+            metadata // { validateKey, linked }
+        };
+        let wc;
+        const onNetworkMsg = function (msg, sender) {
+            if (sender !== hk) { return; }
+            var parsed = Util.tryParse(msg);
+            if (!parsed) { return; }
+
+            // If there is a txid, make sure it's ours or abort
+            if (parsed.txid && parsed.txid !== txid) { return; }
+            if (parsed.channel && parsed.channel !== channel) { return; }
+            if (parsed.state && parsed.state === 1 && parsed.channel) {
+                network.off('message', onNetworkMsg);
+                wc?.leave();
+                cb();
+            }
+        };
+        network.on('message', onNetworkMsg);
+
+        network.join(channel).then((_wc) => {
+            wc = _wc;
+            const msg = ['GET_HISTORY', channel, cfg];
+            network.sendto(hk, JSON.stringify(msg)).then(function () {
+                // Nothing to do, wait for onNetworkMsg
+            }, function (err) {
+                cb({error: err});
+            });
+        }, (err) => {
+            cb({error: err});
+        });
+    };
+
     var openChannel = function (ctx, obj, client, cb) {
         var channel = obj.channel;
         var padChan = obj.padChan;
@@ -55,6 +99,7 @@ const factory = (Feedback, Util) => {
         if (!c) { // new tab
             c = ctx.clients[client] = {
                 cb: Util.once(cb),
+                padChan,
                 channel
             };
         } else if (c?.channel !== channel) { // new channel on existing tab
@@ -413,6 +458,9 @@ const factory = (Feedback, Util) => {
             }
             if (cmd === 'GET_HISTORY') {
                 return void getHistory(ctx, clientId, cb);
+            }
+            if (cmd === 'CREATE_METADATA') {
+                return void createMetadata(ctx, data, clientId, cb);
             }
             if (cmd === 'REENCRYPT') {
                 return void reencrypt(ctx, data, clientId, cb);

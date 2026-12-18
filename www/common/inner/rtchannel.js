@@ -225,6 +225,15 @@ define([
                     data: {}
                 }, cb);
             },
+            createMetadata: function (channel, cb) {
+                sendCmd({
+                    cmd: 'CREATE_METADATA',
+                    data: {
+                        channel
+                        // "metadata" added in outer/rtchannel.js
+                    }
+                }, cb);
+            },
             sendMsg: function (msg, cp, cb) {
                 // Don't send message if we're loading a template
                 if (APP.template) { return void cb(); }
@@ -242,59 +251,62 @@ define([
         const onCpUploaded = Util.mkEvent();
         const onCpUploadError = Util.mkEvent();
         const onUploaded = (ev, data) => {
-            // Save as template: make a new chainpad with a single CP
-            if (ev.newTemplate) {
-                var _content = ev.newTemplate;
-                _content.hashes = {};
-                _content.hashes[1] = {
+            const newRtChannel = Hash.createChannelId();
+            rtChannel.createMetadata(newRtChannel, (err, obj) => {
+                // Save as template: make a new chainpad with a single CP
+                if (ev.newTemplate) {
+                    var _content = ev.newTemplate;
+                    _content.hashes = {};
+                    _content.hashes[1] = {
+                        file: data.url,
+                        rtChannel: newRtChannel,
+                        version: APP.currentVersion
+                    };
+                    _content.initTemplate = true;
+                    _content.version = APP.currentVersion;
+                    sframeChan.query('Q_SAVE_AS_TEMPLATE', {
+                        toSave: JSON.stringify({
+                            content: _content,
+                            metadata: {
+                                title: '',
+                                defaultTitle: ev.title
+                            }
+                        }),
+                        title: ev.title
+                    }, function () {
+                        UI.alert(Messages.templateSaved);
+                        Feedback.send('RTC_TEMPLATE_CREATED');
+                    });
+                    return;
+                }
+
+                // Upload checkpoint
+                content.saveLock = undefined;
+                // Get the last cp idx
+                var all = sortCpIndex(content.hashes || {});
+                var current = all[all.length - 1] || 0;
+
+                var i = current + 1;
+                var cpData = content.hashes[i] = {
                     file: data.url,
-                    rtChannel: Hash.createChannelId(),
+                    rtChannel: newRtChannel,
                     version: APP.currentVersion
                 };
-                _content.initTemplate = true;
-                _content.version = APP.currentVersion;
-                sframeChan.query('Q_SAVE_AS_TEMPLATE', {
-                    toSave: JSON.stringify({
-                        content: _content,
-                        metadata: {
-                            title: '',
-                            defaultTitle: ev.title
-                        }
-                    }),
-                    title: ev.title
-                }, function () {
-                    UI.alert(Messages.templateSaved);
-                    Feedback.send('RTC_TEMPLATE_CREATED');
-                });
-                return;
-            }
-
-            // Upload checkpoint
-            content.saveLock = undefined;
-            // Get the last cp idx
-            var all = sortCpIndex(content.hashes || {});
-            var current = all[all.length - 1] || 0;
-
-            var i = current + 1;
-            var cpData = content.hashes[i] = {
-                file: data.url,
-                rtChannel: Hash.createChannelId(),
-                version: APP.currentVersion
-            };
-            if (APP.office) {
-                content.locks = {};
-                content.ids = {};
-            }
-            onCpUploaded.fire();
-            APP.onLocal();
-            APP.realtime.onSettle(function () {
-                UI.log(Messages.saved);
-                // Add the checkpoint data to the linked documents
-                addLinkedCheckpoint(cpData, function () {
-                    APP.realtime.onSettle(function () {
-                        if (ev.callback) {
-                            return void ev.callback(cpData);
-                        }
+                if (APP.office) {
+                    content.locks = {};
+                    content.ids = {};
+                }
+                onCpUploaded.fire();
+                APP.onLocal();
+                APP.realtime.onSettle(function () {
+                    UI.log(Messages.saved);
+                    // Add the checkpoint data to the linked documents
+                    addLinkedCheckpoint(cpData, function () {
+                        APP.realtime.onSettle(function () {
+                            if (ev.callback) {
+                                return void ev.callback(cpData);
+                            }
+                        });
                     });
                 });
             });
