@@ -24,11 +24,15 @@ define([
                 cb(e);
             }, { raw: true });
         };
+        var removeBlobCache = function (id, cb) {
+            sframeChan.query('Q_REMOVE_BLOB_CACHE', { id: id }, cb, { raw: true });
+        };
 
 
         return {
             getBlobCache: getBlobCache,
-            setBlobCache: setBlobCache
+            setBlobCache: setBlobCache,
+            removeBlobCache: removeBlobCache
         };
     };
 
