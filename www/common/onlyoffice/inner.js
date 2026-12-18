@@ -143,7 +143,7 @@ define([
             if (typeof(version) === 'number') {
                 version = `v${version}/`;
             } else if (!/^v[0-9]+\/$/.test(version)) {
-                version = `v${OOCurrentVersion.currentVersionNumber}/`,
+                version = `v${OOCurrentVersion.currentVersionNumber}/`;
             }
             var s = h('script', {
                 type:'text/javascript',
