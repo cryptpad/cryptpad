@@ -17,11 +17,13 @@ RUN sed -i "s@installMethod: 'unspecified'@installMethod: 'docker'@" /cryptpad/c
 RUN mv /cryptpad/config /cryptpad/config.local
 
 # Install dependencies
-RUN npm install --production \
+RUN npm install --omit=dev \
     && npm run install:components
 
 # Create actual CryptPad image
 FROM node:lts-slim
+
+LABEL org.opencontainers.image.source="https://github.com/cryptpad/cryptpad"
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Create user and group for CryptPad so it does not run as root

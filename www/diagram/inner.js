@@ -199,12 +199,6 @@ define([
         });
 
         var loadDiagram = function() {
-            if (!framework.isIntegrated()) {
-                checkDefaultTheme(function(theme) {
-                    var defaultTheme = theme;
-                    parameters.set('ui', defaultTheme);
-                });
-            }
             var isReadOnly = framework.isReadOnly() ? 0 : 1;
             parameters.set('chrome', isReadOnly);
             drawioFrame.src = ApiConfig.httpSafeOrigin + '/components/drawio/src/main/webapp/index.html?'
@@ -217,13 +211,13 @@ define([
         if (framework.isIntegrated()) {
             loadDiagram();
         } else {
-            //wait for metadata to update before checking the theme and loading Drawio UI
             var metadataMgr = framework._.sfCommon.getMetadataMgr();
             var onChange = function() {
-                var privateData = metadataMgr.getPrivateData();
-                if (!privateData.settings.toolbar) { return; }
-                loadDiagram();
-                metadataMgr.off('change', onChange);
+                checkDefaultTheme(function(theme) {
+                    if (theme === parameters.get('ui')) { return; }
+                    parameters.set('ui', theme);
+                    loadDiagram();
+                });
             };
             metadataMgr.onChange(onChange);
         }
