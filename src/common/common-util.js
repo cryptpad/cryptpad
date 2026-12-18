@@ -818,6 +818,12 @@ const factory = (NaclUtil) => {
         return ver || undefined;
     };
 
+    Util.getLocalDate = function (date) {
+        var lang = (window.cryptpadLanguage || navigator.language || navigator.userLanguage || '');
+        var loc = new Intl.Locale(lang.replace(/_/g, "-")).maximize();
+        return date.toLocaleString(loc);
+    };
+
     /** Saferphore copied from the npm package:
       * https://www.npmjs.com/package/saferphore (MIT license)
       * because the umd definition doesn't work with rollup build

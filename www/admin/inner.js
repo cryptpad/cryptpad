@@ -1377,7 +1377,7 @@ define([
                             UI.dialog.selectable(url),
                             data.alias,
                             data.email,
-                            new Date(data.time).toLocaleString(),
+                            Util.getLocalDate(new Date(data.time)),
                             [copy, del]
                         ]);
                     });
@@ -1747,7 +1747,7 @@ define([
                             aliasCell,
                             emailCell,
                             [blocks.code(key), infoBtn],
-                            new Date(data.time).toLocaleString(),
+                            Util.getLocalDate(new Date(data.time)),
                             actions
                         ]);
                     });
@@ -3383,8 +3383,8 @@ define([
                     if (m.start && m.end && m.end >= (+new Date())) {
                         $active.append([
                             UI.setHTML(h('div'), Messages._getKey('broadcast_maintenance', [
-                                new Date(m.start).toLocaleString(),
-                                new Date(m.end).toLocaleString(),
+                                Util.getLocalDate(new Date(m.start)),
+                                Util.getLocalDate(new Date(m.end)),
                             ])),
                             blocks.nav([removeButton])
                         ]);
@@ -3594,7 +3594,7 @@ define([
                         var uid = Util.find(data, ['content', 'msg', 'uid']);
                         var time = Util.find(data, ['content', 'msg', 'content', 'time']);
 
-                        var formattedTime = new Date(time || 0).toLocaleString();
+                        var formattedTime = Util.getLocalDate(new Date(time || 0));
                         var rowContent = [
                             'ID: ' + uid,
                             formattedTime,

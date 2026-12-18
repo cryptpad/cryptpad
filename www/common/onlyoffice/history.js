@@ -222,9 +222,9 @@ define([
                 const s = snapshots[title];
 
                 if (msg?.time) {
-                    title += ' - ' + new Date(msg.time).toLocaleString();
+                    title += ' - ' + Util.getLocalDate(new Date(msg.time));
                 } else if (i === 0 && cp?.time) {
-                    title += ' - ' + new Date(cp.time).toLocaleString();
+                    title += ' - ' + Util.getLocalDate(new Date(cp.time));
                 }
 
                 let snap;
@@ -249,7 +249,7 @@ define([
         const showVersion = () => {
             const patch = getCurrentMsg();
             if (!patch) { return $version.hide(); }
-            const time = new Date(patch?.time).toLocaleString();
+            const time = Util.getLocalDate(new Date(patch?.time));
             $version.text(`${getCurrentVersion()} - ${time}`).show();
             $version[0].classList.remove('cp-hidden');
         };
@@ -285,7 +285,7 @@ define([
                 const cp = hashes[id] || {};
                 let time = '';;
                 let t = cp?.time || (idx === 0 && id === 0 && ctime);
-                if (t) { time = ` - ${new Date(t).toLocaleString()}`; }
+                if (t) { time = ` - ${Util.getLocalDate(new Date(t))}`; }
                 return {
                     tag: 'a',
                     attributes: {

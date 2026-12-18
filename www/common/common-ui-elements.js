@@ -4408,7 +4408,7 @@ define([
                     Icons.get('snapshot'),
                     h('span.cp-snapshot-title', [
                         h('span', s.title),
-                        h('span.cp-snapshot-time', new Date(s.time).toLocaleString())
+                        h('span.cp-snapshot-time', Util.getLocalDate(new Date(s.time)))
                     ]),
                     h('span.cp-snapshot-buttons', [
                         readOnly ? undefined : deleteButton,
