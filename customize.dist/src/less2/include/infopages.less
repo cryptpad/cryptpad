@@ -261,67 +261,103 @@ body.html {
     }
 
     // navigation top bar
-    .navbar {
+    .cp-navbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
         width: 100%;
+        padding: 0.5rem 1rem;
         color: @cp_static-topbar-fg;
         justify-content: flex-end;
-        .navbar-brand {
-            display: block;
-            height: 50px;
-            width: 250px;
-            font-family: "IBM Plex Mono";
-            font-size: 1.8em;
-            img {
-                max-width: 40px;
-                margin-right: 10px;
-            }
-            @media (max-width: 326px) {
-                width: 180px;
-            }
-            margin-right: 0;
-        }
         a {
-            //border: 2px solid transparent;
             white-space: nowrap;
+            text-decoration: none;
             color: @cp_static-title;
             background-color: @cp_static-card-bg;
             border-radius: @infopages-radius;
         }
-        .nav-link {
-            padding: 0.5em 0.7em;
+        .cp-nav-link {
+            box-sizing: border-box;
+            height: 2.5rem;
+            padding: 0 0.75em;
             margin: 5px;
             color: @cp_static-link;
             display: flex;
             align-items: center;
-            img {
+            transition: none;
+            img, svg {
                 width: @variables_icon_width;
                 height: @variables_icon_height;
-                margin-right: 10px;
+                min-width: @variables_icon_width;
+                margin-right: 5px;
             }
             &.cp-back-home {
                 margin-right: auto;
             }
-            &:hover {
-                color: @cryptpad_text_col;
+            &:last-child {
+                display: block;
+                line-height: 2.5rem;
+                max-width: 220px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                svg {
+                    margin-top: -2px;
+                }
             }
             &:focus-visible {
                 outline: @variables_focus_style;
+            }
+            &:visited, &:focus, &:active {
+                color: @cp_static-link;
+            }
+            &:hover {
+                color: @cryptpad_text_col;
             }
         }
         .cp-register-btn {
             background-color: @cp_static-topbar-fg;
             color: @cp_static-bg;
+            &:visited, &:focus, &:active {
+                background-color: @cp_static-topbar-fg;
+                color: @cp_static-bg;
+            }
             &:hover {
                 background-color: @cp_static-card-bg;
                 color: @cryptpad_text_col;
             }
         }
-        button:focus {
-            outline: none;
-        }
-        .navbar-toggler {
-            margin-top: 10px;
-            color: @cp_static-topbar-fg;
+
+        @media (max-width: 768px) {
+            flex-wrap: nowrap;
+            align-items: center;
+
+            .cp-nav-link {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                height: @variables_mobile_button-size;
+                min-width: @variables_mobile_button-size;
+                font-size: 0;
+                padding: 0 0.65rem;
+                margin: 3px;
+
+                img, svg {
+                    width: 1.25rem;
+                    height: 1.25rem;
+                    min-width: 1.25rem;
+                    margin-right: 0;
+                }
+
+                &:last-child {
+                    display: inline-flex;
+                    line-height: 1;
+                    font-size: 1rem;
+                    max-width: 120px;
+                    svg {
+                        margin-right: 5px;
+                    }
+                }
+            }
         }
     }
 }
