@@ -157,6 +157,8 @@ define(req, function(AppConfig, Default, Language) {
         }
     };
 
+    Messages.contacts_noHistory = "No messages available to delete" // XXX
+
     return Messages;
 
 });

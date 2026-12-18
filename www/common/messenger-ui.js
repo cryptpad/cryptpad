@@ -355,7 +355,7 @@ define([
                 UI.confirm(Messages.contacts_confirmRemoveHistory, function (yes) {
                     if (!yes) { return; }
                     if (!state.channels[id].messages.length) {
-                        UI.alert("No messages available to delete");
+                        UI.alert(Messages.contacts_noHistory);
                         return;
                     }
 
