@@ -282,6 +282,7 @@ define([
                         data.drive = history.currentObj.drive;
                     }
                     sframeChan.query("Q_DRIVE_RESTORE", data, function () {
+                        history.onLeaveHistory();
                         UI.removeLoadingScreen();
                     }, {
                         timeout: 5 * 60 * 1000
