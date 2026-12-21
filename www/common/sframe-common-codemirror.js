@@ -240,6 +240,8 @@ define([
             $drawer = toolbar.$theme || $();
         };
 
+        var isTouch = window.matchMedia('(pointer: coarse)').matches;
+
         var editor = exp.editor = CMeditor.fromTextArea($textarea[0], {
             allowDropFileTypes: [],
             lineNumbers: true,
@@ -250,7 +252,7 @@ define([
             styleActiveLine : true,
             search: true,
             inputStyle: 'contenteditable',
-            highlightSelectionMatches: {showToken: /\w+/},
+            highlightSelectionMatches: isTouch ? false : {showToken: /\w+/},
             extraKeys: {"Shift-Ctrl-R": undefined},
             foldGutter: true,
             gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
