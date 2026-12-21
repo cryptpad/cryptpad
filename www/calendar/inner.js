@@ -2365,6 +2365,11 @@ APP.recurrenceRule = {
             $desc.attr('id', 'tui-full-calendar-section-detail');
             $el.attr('aria-describedby', 'tui-full-calendar-section-detail');
             var onDocMouseDown = function (e) {
+                //remove stale listener
+                if (!$el.is(':visible')) {
+                    document.removeEventListener('mousedown', onDocMouseDown, true);
+                    return;
+                }
                 if ($el[0].contains(e.target)) { return; }
                 e.stopPropagation();
                 $el.closest('.tui-full-calendar-floating-layer').hide();
