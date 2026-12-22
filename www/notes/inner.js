@@ -55,6 +55,27 @@ define([
         const userData = metadataMgr.getUserData();
         const $container = $('#cp-app-notes-editor');
 
+        const $commentsButton = common.createButton('', true, {
+            tippy:Messages.comments,
+            text: Messages.comments,
+            drawer: false,
+            icon: 'comments',
+            name: 'comments'
+        });
+        const setCommentsOpen = (open) => {
+            $('body').toggleClass('cp-comments-open', open);
+            $commentsButton.toggleClass('cp-toolbar-button-active', open);
+        };
+        $commentsButton.click(() => {
+            setCommentsOpen(!$('body').hasClass('cp-comments-open'));
+        });
+        framework._.toolbar.$bottomR.find('.cp-toolbar-collapse').after($commentsButton);
+        new MutationObserver(() => {
+            const hasComments = $container.find('.bn-threads-sidebar .bn-thread').length > 0;
+            $('body').toggleClass('cp-has-comments', hasComments);
+            if(!hasComments) { setCommentsOpen(false); }
+        }).observe($container[0], {childList: true, subtree: true});
+
         const uploadFromCryptDrive = (blockType, cb) => {
             const fileType = CRYPTDRIVE_FILE_TYPES[blockType];
             if (!fileType) { return; }

@@ -5,12 +5,12 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Y from 'yjs';
-import * as awarenessProtocol from 'y-protocols/awareness'
-import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdateBlockForSlashMenu,  BlockNoteSchema, defaultProps, combineByGroup, createCodeBlockSpec, withPageBreak } from '@blocknote/core';
+import * as awarenessProtocol from 'y-protocols/awareness';
+import { BlockNoteEditor, createUserStore, filterSuggestionItems, insertOrUpdateBlockForSlashMenu,  BlockNoteSchema, defaultProps, combineByGroup, createCodeBlockSpec, withPageBreak , isTouchDevice} from '@blocknote/core';
 import { withCollaboration, YjsThreadStore} from '@blocknote/core/yjs';
 import { CommentsExtension, DefaultThreadStoreAuth} from "@blocknote/core/comments";
 import { BlockNoteView } from '@blocknote/mantine';
-import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, ThreadsSidebar, FloatingComposerController, useComponentsContext, useExtension, useExtensionState, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems } from '@blocknote/react';
+import { FormattingToolbar, FormattingToolbarController, SuggestionMenuController, getDefaultReactSlashMenuItems, getFormattingToolbarItems, useBlockNoteEditor as useEditor, ThreadsSidebar, FloatingComposerController, useComponentsContext, useExtension, useExtensionState, useDictionary, useSelectedBlocks, createReactBlockSpec, getPageBreakReactSlashMenuItems, ComponentsContext } from '@blocknote/react';
 import { codeBlockOptions, syntaxHighlighter } from '@blocknote/code-block';
 import { FilePanelExtension } from '@blocknote/core/extensions';
 import { Alert, Menu } from '@mantine/core';
@@ -83,17 +83,30 @@ const CryptDriveReplaceButton = ({uploadFromCryptDrive}) => {
             });
         }
     });
-}
+};
 
 const CryptDriveDownloadButton = ({downloadImage}) => {
     return React.createElement(CryptDriveFileButton, {
         dictKey: 'file_download',
         icon: 'hard-drive-download',
         onAction: (editor, selectedImg) => {
-            downloadImage(selectedImg.props.url, selectedImg.props.name)
+            downloadImage(selectedImg.props.url, selectedImg.props.name);
         }
     });
-}
+};
+// keep comment actions even on mobile where there is no hover
+const TouchCommentActions = ({ children }) => {
+    const components = useComponentsContext();
+    const value = React.useMemo(() => {
+        const componentComms = components.Comments;
+        const comment = componentComms.Comment;
+        const TouchComment = (props) => React.createElement(comment, { ...props, showActions: true });
+        return { ...components, Comments: { ...componentComms, Comment: TouchComment }};
+    }, [components]);
+    if (!isTouchDevice()) { return children; }
+    return React.createElement(ComponentsContext.Provider, {value}, children);
+};
+
 const CALLOUT_TYPES = [
     { title: 'Info', value: 'info', icon: 'info', color: 'blue' },
     { title: 'Warning', value: 'warning', icon: 'triangle-alert', color: 'yellow' },
@@ -230,6 +243,7 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
                 ),
             }),
             React.createElement(FormattingToolbarController, {
+                floatingUIOptions: { elementProps: { style: {  maxWidth: 'calc(100vw - 1rem)' } } },
                 formattingToolbar: () => React.createElement(FormattingToolbar, null, 
                     getFormattingToolbarItems()
                     //hide comment option for media elements (no blocknote support, only for inline text)
@@ -238,7 +252,9 @@ const useBlockNoteEditor = (element, { view = {}, comments, ...options } = {}) =
                     .map((item) => (item.key === 'fileDownloadButton'? React.createElement(CryptDriveDownloadButton, {key: 'fileDownloadButton', downloadImage}): item))
                 )
             }),
-            comments ? React.createElement(ThreadsSidebar, { filter: 'open', sort: 'position' }) : null // only show open comments - to be changed?
+            comments ? React.createElement(TouchCommentActions, null, 
+                React.createElement(ThreadsSidebar, { filter: 'open', sort: 'position' }) // only show open comments - to be changed?
+            ) : null
         )
     );
 

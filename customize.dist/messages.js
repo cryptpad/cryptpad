@@ -158,6 +158,7 @@ define(req, function(AppConfig, Default, Language) {
     };
 
     Messages.type.notes = 'Notes'; // XXX
+    Messages.comments = 'Comments';
     return Messages;
 
 });

@@ -22,6 +22,9 @@
     min-height: auto;
     color: @cp_app-fg;
     background-color: @cp_app-bg;
+    .cp-toolbar-icon-comments {
+        display: none;
+    }
 
     #cp-app-notes-editor {
         display: flex;
@@ -74,6 +77,34 @@
                 padding-inline: 54px 12px;
                 background-color: @cp_app-bg;
             }
+        }
+    }
+    @media screen and (max-width: @browser_media-medium-screen) {
+        &.cp-has-comments .cp-toolbar-icon-comments {
+            display: inline-flex;
+        }
+        .cp-toolbar-icon-comments .cp-toolbar-name {
+            display: none;
+        }
+        #cp-app-notes-editor #cp-notes-content .bn-editor {
+            margin-left: 0;
+        }
+        #cp-app-notes-editor #cp-notes-content .bn-threads-sidebar {
+            display: none;
+            position: absolute;
+            z-index: 1;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+            background-color: @cp_app-bg;
+            .bn-thread {
+                min-width: 0;
+            }
+        }
+        &.cp-comments-open #cp-app-notes-editor #cp-notes-content .bn-threads-sidebar {
+            display: flex;
         }
     }
 }
