@@ -1892,8 +1892,9 @@ const factory = (UserObject, ProxyManager,
             };
             var msgs = [];
             var completed = false;
-            var onMsg = function (msg) {
+            var onMsg = function (msg, sender) {
                 if (completed) { return; }
+                if (sender !== hk) { return; }
                 var parsed = parse(msg);
                 if (!parsed) { return; }
                 if (parsed[0] === 'FULL_HISTORY_END') {
@@ -2019,8 +2020,9 @@ const factory = (UserObject, ProxyManager,
             var lastKnownHash;
             var txid = Util.uid();
 
-            var onMsg = function (msg) {
+            var onMsg = function (msg, sender) {
                 if (completed) { return; }
+                if (sender !== hk) { return; }
                 var parsed = parse(msg);
                 if (parsed[1] !== txid) { console.log('bad txid'); return; }
                 if (parsed[0] === 'HISTORY_RANGE_ERROR') {
