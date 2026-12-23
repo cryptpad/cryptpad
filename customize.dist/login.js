@@ -56,6 +56,10 @@ define([
         var keys = Nacl.sign.keyPair();
         var inviteToken = window.location.hash.slice(1);
 
+        if (inviteToken && !/^[a-f0-9]+$/.test(inviteToken)) {
+            inviteToken = '';
+        }
+
         localStorage.CP_sso_auth = JSON.stringify({
             s: Util.encodeBase64(keys.secretKey),
             p: Util.encodeBase64(keys.publicKey),
