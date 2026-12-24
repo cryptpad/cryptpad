@@ -2494,6 +2494,17 @@ define([
         }, true);
     };
 
+    var onDriveDeleted = function (reason) {
+        if (!common.userHash && reason === 'INACTIVE') {
+            if (localStorage[Constants.fileHashKey] === common.anonHash) {
+                localStorage.removeItem(Constants.fileHashKey);
+            }
+            common.stopWorker();
+            return void LocalStore.loginReload();
+        }
+        common.drive.onDeleted.fire(reason);
+    };
+
     var lastPing = +new Date();
     var onPing = function (data, cb) {
         lastPing = +new Date();
@@ -2570,7 +2581,7 @@ define([
         DRIVE_LOG: common.drive.onLog.fire,
         DRIVE_CHANGE: common.drive.onChange.fire,
         DRIVE_REMOVE: common.drive.onRemove.fire,
-        DRIVE_DELETED: common.drive.onDeleted.fire,
+        DRIVE_DELETED: onDriveDeleted,
         // Account deletion
         DELETE_ACCOUNT: common.startAccountDeletion,
         LOGOUT: common.storeLogout,
@@ -2791,6 +2802,7 @@ define([
             };
             common.neverDrive = rdyCfg.neverDrive;
             common.userHash = userHash || LocalStore.getUserHash();
+            common.anonHash = cfg.anonHash;
 
             // FIXME Backward compatibility
             if (sessionStorage.newPadFileData) {
