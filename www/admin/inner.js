@@ -1201,7 +1201,13 @@ define([
                 let hex = Util.rgbToHex(rgb);
                 $input.val(hex);
                 onColorPicked();
-            });
+            }, [
+                Messages.color0,
+                Messages.color7,
+                Messages.color9,
+                Messages.color8,
+                Messages.color6
+            ]);
 
             $(label).append(colors);
             let form = blocks.form([

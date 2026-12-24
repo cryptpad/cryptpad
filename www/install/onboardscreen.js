@@ -233,7 +233,13 @@ define([
                     selections.color = color ? hex : '';
                     selections.colorId = color;
                 }
-            });
+            }, [
+                Messages.color0,
+                Messages.color7,
+                Messages.color9,
+                Messages.color8,
+                Messages.color6
+            ]);
             if (selections.colorId) {
                 colors.setValue(selections.colorId);
             }

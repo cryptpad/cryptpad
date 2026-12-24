@@ -4476,7 +4476,7 @@ define([
         return UI.errorLoadingScreen(msg, false, false);
     };
 
-    UIElements.makePalette = (maxColors, onSelect) => {
+    UIElements.makePalette = (maxColors, onSelect, labels) => {
         let palette = [''];
         for (var i=1; i<=maxColors; i++) { palette.push('color'+i); }
 
@@ -4490,7 +4490,8 @@ define([
             var $color = $(h('button.cp-palette-color'));
             all.push($color);
             $color.addClass('cp-palette-'+(color || 'nocolor'));
-            $color.attr('aria-label', Messages['color' + i]);
+            var label = Array.isArray(labels) ? labels[i] : Messages['color' + i];
+            $color.attr('aria-label', label);
             const checkIcon = Icons.get('check');
             $(checkIcon).addClass('cp-check-icon is-hidden'); // added hidden class to overcome Lucide rendering
             $color.append(checkIcon);
