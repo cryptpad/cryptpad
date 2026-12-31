@@ -2280,6 +2280,7 @@ define([
             if (APP.history) {
                 try {
                     getEditor().asc_setRestriction(true);
+                    getEditor().asc_SetFastCollaborative(true);
                 } catch (e) {}
             }
 
